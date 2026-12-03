@@ -17,31 +17,25 @@ datasource db {
   defaultSchema = 'charitatis'
 }
 
-// plugin openapi {
-//     provider = "@zenstackhq/openapi"
-//     output = "rationes-charitatis.json"
-//     title = "Charity Accounting  API"
-//     version = "1.0.0"
-//     flavor = "rpc"
-// }
+
 
 plugin policy {
   provider = '@zenstackhq/plugin-policy'
 }
 
-// plugin hooks {
-//   provider = '@zenstackhq/tanstack-query'
-//   target   = 'react'
-//   version  = 'v5'
-//   output   = "./src/lib/hooks"
-// }
+plugin softDelete {
+  provider = '@zenstackhq/plugin-soft-delete'
+}
+
+
+
 
 
 /// Shape of the `auth()` function
 type Auth {
   userId           String  @id
   organizationId   String?
-  organizationRole String?
+  organizationRoles String?
   role             String
   @@auth
 }
@@ -99,7 +93,7 @@ model TodoList {
   @@allow('create', auth().userId == ownerId)
 
   // full access to: list owner, org owner, and org admins
-  @@allow('all', auth().userId == ownerId || auth().organizationRole == 'owner' || auth().organizationRole == 'admin')
+  @@allow('all', auth().userId == ownerId || auth().organizationRoles == 'owner' || auth().organizationRoles == 'admin')
 
   // if the list belongs to an org, it's readable to all members
   @@allow('read', organizationId != null)
@@ -141,39 +135,52 @@ model Todo {
 }
 
 model User {
-  id                     String           @id @default(cuid())
-  name                   String           @default('')
-  displayName            String           @length(1,  40, 'Display name is required up to 40 characters') @default('')
-  firstName              String           @length(1,  40, 'First name is required up to 40 characters') @default('')
-  familyName             String           @length(1,  40, 'Family name is required up to 40 characters') @default('')
-  email                  String           @unique
-  emailVerified          Boolean          @default(false)
-  image                  String?
-  createdAt              DateTime         @default(now())
-  updatedAt              DateTime         @default(now()) @updatedAt
+  id                          String           @id @default(cuid())
+  name                        String           @default('')
+  displayName                 String           @length(1,  40, 'Display name is required up to 40 characters') @default('')
+  firstName                   String           @length(1,  40, 'First name is required up to 40 characters') @default('')
+  familyName                  String           @length(1,  40, 'Family name is required up to 40 characters') @default('')
+  email                       String           @unique
+  emailVerified               Boolean          @default(false)
+  image                       String?
+  createdAt                   DateTime         @default(now())
+  updatedAt                   DateTime         @default(now()) @updatedAt
   // role          String?
-  role                   Role             @default(user)
+  role                        Role             @default(user)
   
-  banned                 Boolean?
-  banReason              String?
-  banExpires             DateTime?
-  sessions               Session[]
-  accounts               Account[]
-  members                Member[]
-  teamMembers            TeamMember[]
-  invitations            Invitation[]
-  todoLists              TodoList[]
-  apiKey                 Apikey?
-  glaccounts             GlAccount[]
-  partners               Partner[]
-  funds                  Fund[]
-
-  designatedFund         DesignatedFund[] @relation(name: 'designatedBy')
-  createdDesignatedFund  DesignatedFund[] @relation(name: "designationCreate")
-  releasedDesignatedFund DesignatedFund[] @relation(name: 'designationRelease')
-  lastLoginMethod        String?
-  organizationId         String?
-  organization           Organization? @relation(fields: [organizationId], references: [id])
+  banned                      Boolean?
+  banReason                   String?
+  banExpires                  DateTime?
+  sessions                    Session[]
+  accounts                    Account[]
+  members                     Member[]
+  teamMembers                 TeamMember[]
+  invitations                 Invitation[]
+  todoLists                   TodoList[]
+  apiKey                      Apikey?
+  glaccounts                  GlAccount[]
+  partners                    Partner[]
+  fundsCreated                Fund[]                   @relation(name:'fundCreatedBy')
+  fundsManaged                Fund[]                   @relation(name: 'fundManagedBy')
+  designatedFund              DesignatedFund[]         @relation(name: 'designatedBy')
+  createdDesignatedFund       DesignatedFund[]         @relation(name: "designationCreate")
+  releasedDesignatedFund      DesignatedFund[]         @relation(name: 'designationRelease')
+  fiscPeriodRuleCreated       FiscalPeriodRuleHeader[] @relation(name:'fiscPeriodRuleCreated')
+  fiscPeriodRuleUpdated       FiscalPeriodRuleHeader[] @relation(name:'fiscPeriodRuleUpdated')
+  fiscPeriodRuleLineCreated   FiscalPeriodRule[]   @relation(name:'fiscPeriodRuleLineCreated')
+  fiscPeriodRuleLineUpdated   FiscalPeriodRule[]       @relation(name:'fiscPeriodRuleLineUpdated')
+  coaCreated                  ChartOfAccounts[]        @relation(name:'coa_create')
+  coaUpdate                   ChartOfAccounts[]        @relation(name:'coa_update')
+  companiesCreated            Company[]              @relation(name:'companyCreatedBy')
+  companiesUpdated            Company[]              @relation(name:'companyUpdatedBy')
+  companyGroupsCreated        CompanyGroup[]          @relation(name: 'companyGroupCreatedBy')
+  companyGroupsUpdated        CompanyGroup[]         @relation(name: 'companyGroupUpdatedBy')
+  addressCreated              Address[]              @relation(name: 'addressCreatedBy')
+  addressUpdated              Address[]              @relation(name: 'addressUpdatedBy')
+  lastLoginMethod             String?
+  organizationId              String?
+  organization                Organization?            @relation(fields: [organizationId], references: [id])
+  countriesCreated            ISO3166Country[]          @relation(name: 'countryCreatedBy')
   // @@allow('all', auth().organizationId == organizationId)
 
   @@allow('read', auth().organizationId == organizationId)
@@ -238,6 +245,12 @@ model Organization {
   invitations    Invitation[]
   todoLists      TodoList[]
   funds          Fund[]                @relation(name: 'fund')
+  companies      Company[]             @relation(name: 'companyOrganisation')
+  companyGroups   CompanyGroup[]      @relation(name: 'companyGroupOrg')
+  periodRules    FiscalPeriodRuleHeader[]     @relation( 'orgPerionRuleHeader')
+  fiscRulePeriods    FiscalPeriodRule[]        @relation('orgPerionRule')
+  coaList        ChartOfAccounts[]     @relation('coaOrganisation')
+  address          Address[]            @relation(name: 'orgAddress')
   createdAt  DateTime? @default(now())
   updatedAt  DateTime? @default(now()) @updatedAt
   @@map('organization')
@@ -268,7 +281,7 @@ model Member {
   updatedAt       DateTime @updatedAt
   @@map("member")
   // @@allow('all', true)
-  @@allow('all', auth().organizationRole == 'admin')
+  @@allow('all', auth().organizationRoles == 'admin')
 }
 
 model TeamMember {
@@ -320,17 +333,28 @@ model Session {
 
 
 
-model ISOCountry {
-  countryId   Int             @id @default(autoincrement())
-  code2       String          @unique @length(1,  2, "Code must be length 2 char")
-  code3       String          @unique @length(1,  3, "ISO address code3 must be 3 char length ")
-  number      Int
-  name        String
-  description String
+model ISO3166Country {
+  id                      Int             @id @default(autoincrement())
+  name                    String
+  alpha2                  String          @unique @length(1,  2, "Code must be length 2 char")
+  alpha3                  String          @unique @length(1,  3, "ISO address code3 must be 3 char length ")
+  countryCode             String          @length(1,3, '3 digit country code')
+  iso3166                 String          @length(1,15, "ISO 1366 coa_update")
+  region                  String
+  subRegion               String
+  intermediateRegion      String
+  intermediateRegionCode  String
+  
   addresses   Address[]
   regions     AddressRegion[]
+  companies               Company[]    @relation(name: 'compRegCountry')
+  userId      String
+  createdBy   User            @relation("countryCreatedBy",fields: [userId], references: [id])
   // global data
-  @@allow('all', true)
+  
+  //@@deny('all', auth() == null)
+  @@allow('read', auth() != null)
+  @@allow('create', auth() != null)
 }
 
 model ISO4217Currency {
@@ -353,30 +377,44 @@ model ISO4217Currency {
 }
 
 model AddressRegion {
-  regionId     Int        @id @default(autoincrement())
-  isoCountryId Int
-  country      ISOCountry @relation(fields: [isoCountryId], references: [countryId])
-  name         String
+  regionId            Int        @id @default(autoincrement())
+  isoCountryId        Int
+  country             ISO3166Country @relation(fields: [isoCountryId], references: [id])
+  region              String
+  subRegion           String
+  intermediateRegion  String
+  regionCode          String    @length(3)
+  subRegionCode       String    @length(3)
+        
 }
 
 model Address {
-  addressID    Int        @id @default(autoincrement())
-  buildingCode String?    @length(0,  10, 'building code can be up 10 characters')
-  room         String?    @length(0,  10, 'room can be up 10 characters')
-  careOf       String?    @length(0,  50, 'Care of be up 10 characters')
-  street2      String?    @length(0,  50, 'Street2 can be up 10 characters')
-  street3      String?    @length(0,  50, 'Street3 can be up 10 characters')
-  houseNumber  Int?
-  street       String     @length(1, 50, 'Street must be upto 50 char')
-  town         String?    @length(0,  50, 'Town can be up 10 characters')
-  county       String?    @length(0,  50, 'County can be up 10 characters')
-  postCode     String?    @length(1,  10, 'Post code must be up 10 characters')
-  isoCountryId Int
-  country      ISOCountry @relation(fields: [isoCountryId], references: [countryId])
-  partnerId    String
-  partners     Partner[]
-  // companyId String
-  companys     Company?   @relation('registereOfficeAddress')
+  id     Int        @id @default(autoincrement())
+  buildingCode  String?    @length(0,  10, 'building code can be up 10 characters')
+  room          String?    @length(0,  10, 'room can be up 10 characters')
+  careOf        String?    @length(0,  50, 'Care of be up 10 characters')
+  street2       String?    @length(0,  50, 'Street2 can be up 10 characters')
+  street3       String?    @length(0,  50, 'Street3 can be up 10 characters')
+  houseName     String?    @length(0,  50, 'House name  can be up 10 characters')
+  houseNumber   Int?
+  street        String     @length(1, 50, 'Street must be upto 50 char')
+  town          String?    @length(0,  50, 'Town can be up 10 characters')
+  county        String?    @length(0,  50, 'County can be up 10 characters')
+  postCode      String    @length(1,  10, 'Post code must be up 10 characters')
+  isoCountryId  Int
+  country       ISO3166Country @relation(fields: [isoCountryId], references: [id])
+  partner        Partner[]  @relation(name: 'partnerAddress')
+  companyRegAddr Company?   @relation('registeredOfficeAddress')
+  createdAt                 DateTime   @default(now())
+  updatedAt                 DateTime   @default(now()) @updatedAt
+  createdById               String
+  createdBy                 User       @relation('addressCreatedBy',fields: [createdById], references: [id])
+  updatedById               String?
+  updatedBy                 User?   @relation('addressUpdatedBy',fields: [updatedById], references: [id])
+  organizationId  String
+  organization    Organization? @relation('orgAddress',fields: [organizationId], references: [id])
+
+  @@allow('all', auth().organizationId == organizationId)
 }
 
 
@@ -428,7 +466,7 @@ model Partner {
   addressId   Int
   searchTerm  String     @length(1,  20, 'Search term to find partners')
   stripeId    String
-  address     Address    @relation(fields: [addressId], references: [addressID])
+  address     Address    @relation('partnerAddress',fields: [addressId], references: [id])
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @default(now()) @updatedAt
   createdById String
@@ -446,20 +484,55 @@ model ArAPPartner extends Partner {
   //  company          Team      @relation(fields: [companyId], references: [id])
 }
 
+model FiscalPeriodRuleHeader {
+  id              Int                 @id @default(autoincrement())
+  title           String
+  calendarBased   Boolean             @default(false)
+  rulePeriods     FiscalPeriodRule[]  @relation(name:'period-rule-header')
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime?           @default(now()) @updatedAt
+  createdById     String    
+  createdBy       User                @relation('fiscPeriodRuleCreated',fields: [createdById], references: [id])
+  updatedById     String?
+  updatedBy       User?               @relation('fiscPeriodRuleUpdated',fields: [updatedById], references: [id])
+  organizationId  String
+  groupCompanies  CompanyGroup[]      @relation('fiscPerRuleCompGroup')
+  companies       Company[]           @relation('companyPeriodRule')
+  coa             ChartOfAccounts[]   @relation('fiscPeriodRuleHeader')
+  organization    Organization?       @relation('orgPerionRuleHeader',fields: [organizationId], references: [id])
+  deletedAt       DateTime?           @deletedAt
+  @@allow('all', auth().organizationId == organizationId)
+}
+
 model FiscalPeriodRule {
-  id            Int       @id @default(autoincrement())
-  name          String
-  monthNum      Int
-  day           Int
-  fiscPeriod    Int
-  yearShift     Boolean
-  calendarBased Boolean
-  companies     Company[] @relation('fiscPeriodRule')
-  // @@allow('all', true)
-  @@allow('all', auth().organizationRole == 'admin')
+  id              Int       @id @default(autoincrement())
+  
+  periodName      String
+  periodNum       Int     
+  day             Int
+  fiscPeriod      Int
+  headerId        Int
+  header          FiscalPeriodRuleHeader @relation('period-rule-header',fields: [headerId], references: [id])
+  
+  yearShift       Boolean
+  
+  
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime?   @default(now()) @updatedAt
+  createdById     String    
+  createdBy       User       @relation('fiscPeriodRuleLineCreated',fields: [createdById], references: [id])
+  updatedById     String?
+  updatedBy       User?       @relation('fiscPeriodRuleLineUpdated',fields: [updatedById], references: [id])
+  deletedAt       DateTime?   @deletedAt
+  organizationId  String
+  organization    Organization? @relation('orgPerionRule',fields: [organizationId], references: [id])
+  
+
+  @@allow('all', auth().organizationId == organizationId)
+  
   
   // deny anonymous users
-  // @@deny('all', auth() == null)
+  //  @@deny('all', auth() == null)
 }
 
 
@@ -472,16 +545,71 @@ model Parameter {
   @@allow('create,read', true)
 }
 
+model ChartOfAccounts {
+  id                        Int           @id @default(autoincrement())
+  name                      String        @unique
+  companies                 Company[]     @relation(name:'chartOfAccounts')
+  organizationId             String
+  organization              Organization  @relation('coaOrganisation', fields:[organizationId], references: [id])
+  fiscalPeriodRuleId        Int
+  fiscPeriodRule            FiscalPeriodRuleHeader @relation('fiscPeriodRuleHeader', fields: [fiscalPeriodRuleId], references: [id])
+  createdAt                 DateTime   @default(now())
+  updatedAt                 DateTime   @default(now()) @updatedAt
+  createdById               String
+  createdBy                 User       @relation('coa_create',fields: [createdById], references: [id])
+  updatedById               String?
+  updatedBy                 User?       @relation('coa_update',fields: [updatedById], references: [id])        
+  @@allow('all', auth().organizationId == organizationId)
+@@map('Coa')
+}
+
+model CompanyGroup {
+  id                Int       @id @default(autoincrement())
+  name              String
+  fiscalPeriodRuleId        Int
+  fiscPeriodRule            FiscalPeriodRuleHeader @relation('fiscPerRuleCompGroup', fields: [fiscalPeriodRuleId], references: [id])
+  companies         Company[] @relation('companyGroup')
+  organizationId             String
+  organization              Organization            @relation('companyGroupOrg', fields:[organizationId], references: [id])
+  createdAt                 DateTime   @default(now())
+  updatedAt                 DateTime   @default(now()) @updatedAt
+  createdById               String
+  createdBy                 User       @relation('companyGroupCreatedBy',fields: [createdById], references: [id])
+  updatedById               String?
+  updatedBy                 User?   @relation('companyGroupUpdatedBy',fields: [updatedById], references: [id])
+  
+  // @@allow('all',true)
+  @@allow('all', auth().organizationId == organizationId)
+
+}
+
 model Company {
   id                        Int                    @id @default(autoincrement())
   companyCode               String
   companyName               String
-  registeredOfficeAddressId Int                    @unique
-  regsisteredAddress        Address                @relation('registereOfficeAddress',  fields: [registeredOfficeAddressId], references: [addressID])
+  tradingName               String
+  registeredOfficeAddressId Int?                    @unique
+  registeredAddress        Address?                @relation('registeredOfficeAddress',  fields: [registeredOfficeAddressId], references: [id])
   vatNumber                 String?
-  fiscalPeriodRuleId        Int
-  fiscPeriodRule            FiscalPeriodRule       @relation('fiscPeriodRule', fields: [fiscalPeriodRuleId], references: [id])
+  
   postPeriod                CompanyPostingPeriod []
+  fiscalPeriodRuleId        Int
+  fiscalPeriodRule          FiscalPeriodRuleHeader @relation('companyPeriodRule', fields: [fiscalPeriodRuleId], references: [id])
+  organizationId             String
+  organization              Organization            @relation('companyOrganisation', fields:[organizationId], references: [id])
+  chartOfAccountsId         Int
+  ChartOfAccounts           ChartOfAccounts       @relation('chartOfAccounts',fields: [chartOfAccountsId], references: [id])
+  companyGroupId            Int?
+  companyGroup              CompanyGroup?          @relation('companyGroup',fields: [companyGroupId], references: [id])         
+  registeredCountryId       Int
+  registeredCountry         ISO3166Country    @relation('compRegCountry', fields: [registeredCountryId], references: [id])
+  createdAt                 DateTime   @default(now())
+  updatedAt                 DateTime   @default(now()) @updatedAt
+  createdById               String
+  createdBy                 User       @relation('companyCreatedBy',fields: [createdById], references: [id])
+  updatedById               String?
+  updatedBy                 User?   @relation('companyUpdatedBy',fields: [updatedById], references: [id])
+  @@allow('all', auth().organizationId == organizationId)
 }
 
 
@@ -492,6 +620,7 @@ model CompanyPostingPeriod {
   company         Company       @relation(fields: [companyId], references: [id])
   postPeriod      PostingPeriod @relation(fields: [postingPeriodId], references: [id])
   @@id([companyId,postingPeriodId ])
+
 }
 
 model Fund {
@@ -501,11 +630,14 @@ model Fund {
   fundName       String
   donarName      String?
   objective      String?
-  managedById    String
+  
   organizationId String       @default('')
   teamId         String       @default('') 
   organization   Organization @relation(name: 'fund',  fields: [organizationId], references: [id], onDelete: Cascade)
-  createdBy      User         @relation(fields: [managedById], references: [id])
+  createdById       String
+  createdBy      User         @relation('fundCreatedBy',fields: [createdById], references: [id])
+  managedById    String
+  managedBy      User         @relation('fundManagedBy',fields: [managedById], references: [id])
   fundType       String       @default('General')
   reviewDate     DateTime?
   type           String

@@ -30,13 +30,12 @@ const from = process.env.BETTER_AUTH_EMAIL || 'delivered@resend.dev';
 const to = process.env.TEST_EMAIL || '';
 
 const getOrgId = async (userId: string) => {
-  console.log(`getOrgId called with ${userId}`);
   const orgId = await db.member.findFirst({
     select: { organizationId: true },
     where: { userId: userId },
   });
-  console.log(`orgId used in custom Session ${JSON.stringify(orgId)}`);
-  return orgId; // '7MB5idvLxFQ9UfZVckSrcki1rKxnz6vT';
+
+  return orgId?.organizationId; // '7MB5idvLxFQ9UfZVckSrcki1rKxnz6vT';
 };
 
 const getOrganizationRole = async (userId: string) => {
@@ -59,10 +58,10 @@ const getDisplayName = async (userId: string) => {
     return displayName;
   } catch (err) {
     if (err instanceof ORMError) {
-      console.log(
+      console.error(
         `Permission Error ${JSON.stringify(err.rejectedByPolicyReason)}`,
       );
-      console.log(
+      console.error(
         `sql ${JSON.stringify(err.sql)} params ${JSON.stringify(err.sqlParams)}`,
       );
     }
@@ -271,22 +270,18 @@ export const auth = betterAuth({
       storeInDatabase: true,
     }),
     customSession(async ({ user, session }) => {
-      // const roles = findUserRoles(session.session.userId);
+      const roles = await getOrganizationRole(user.id);
       const organizationId = await getOrgId(user.id);
-      const organizationRole = await getOrganizationRole(user.id);
+
       return {
-        // roles,
-        // user: {
-        //   ...user,
-        //   // newField: "newField",
-        // }
         user: {
           ...user,
         },
         session: {
           ...session,
           organizationId,
-          organizationRole,
+          organizationRoles: roles,
+          activeOrganizationId: organizationId,
         },
       };
     }),
@@ -294,4 +289,23 @@ export const auth = betterAuth({
     admin(),
     nextCookies(),
   ],
+  // databaseHooks: {
+  //   session: {
+  //     create: {
+  //       before: async (session) => {
+  //         //User assigned to only 1 organisation
+  //         const orgId = await getOrgId(session.userId);
+  //         const organizationRole = await getOrganizationRole(session.userId);
+  //         return {
+  //           data: {
+  //             ...session,
+  //             // organizationId: orgId,
+  //             // organizationRole,
+  //             activeOrganizationId: orgId,
+  //           },
+  //         };
+  //       },
+  //     },
+  //   },
+  // },
 });

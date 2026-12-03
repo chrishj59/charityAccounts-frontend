@@ -54,7 +54,12 @@ const AppMenu = () => {
             {
               icon: 'pi-pencil',
               label: 'Load currencies',
-              to: '/secure/set-up/basic/uploadCurrency',
+              to: '/secure/set-up/basic/common/uploadCurrency',
+            },
+            {
+              icon: 'pi-pencil',
+              label: 'Load countries',
+              to: '/secure/set-up/basic/common/uploadCountryIso3166',
             },
           ],
         },
@@ -64,12 +69,42 @@ const AppMenu = () => {
             {
               icon: 'pi pi-file-plus',
               label: 'Create',
-              to: '/secure/set-up/basic/company-create',
+              to: '/secure/set-up/basic/company/company-create',
             },
+
             {
               label: 'Update',
-              icon: 'pi-pencil',
-              to: '/secure/set-up/basic/company-update',
+              icon: 'pi pi-pencil',
+              to: '/secure/set-up/basic/company/company-update',
+            },
+            {
+              label: 'Company Group',
+              icon: 'pi pi-chevron-down',
+              items: [
+                {
+                  label: 'Create',
+                  to: '/secure/set-up/basic/company/company-group/comp-group-create',
+                },
+                {
+                  label: 'Manage',
+                  to: '/secure/set-up/basic/company/company-group/comp-group-manage',
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Chart of Accoounts',
+          items: [
+            {
+              icon: 'pi pi-file-plus',
+              label: 'Create',
+              to: '/secure/set-up/basic/coa/coa-create',
+            },
+            {
+              icon: 'pi pi-pencil',
+              label: 'Manage',
+              to: '/secure/set-up/basic/coa/coa-manage',
             },
           ],
         },

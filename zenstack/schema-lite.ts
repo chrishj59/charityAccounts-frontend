@@ -298,11 +298,17 @@ export class SchemaType implements SchemaDef {
                     array: true,
                     relation: { opposite: "createdBy" }
                 },
-                funds: {
-                    name: "funds",
+                fundsCreated: {
+                    name: "fundsCreated",
                     type: "Fund",
                     array: true,
-                    relation: { opposite: "createdBy" }
+                    relation: { opposite: "createdBy", name: "fundCreatedBy" }
+                },
+                fundsManaged: {
+                    name: "fundsManaged",
+                    type: "Fund",
+                    array: true,
+                    relation: { opposite: "managedBy", name: "fundManagedBy" }
                 },
                 designatedFund: {
                     name: "designatedFund",
@@ -322,6 +328,78 @@ export class SchemaType implements SchemaDef {
                     array: true,
                     relation: { opposite: "designationReleasedBy", name: "designationRelease" }
                 },
+                fiscPeriodRuleCreated: {
+                    name: "fiscPeriodRuleCreated",
+                    type: "FiscalPeriodRuleHeader",
+                    array: true,
+                    relation: { opposite: "createdBy", name: "fiscPeriodRuleCreated" }
+                },
+                fiscPeriodRuleUpdated: {
+                    name: "fiscPeriodRuleUpdated",
+                    type: "FiscalPeriodRuleHeader",
+                    array: true,
+                    relation: { opposite: "updatedBy", name: "fiscPeriodRuleUpdated" }
+                },
+                fiscPeriodRuleLineCreated: {
+                    name: "fiscPeriodRuleLineCreated",
+                    type: "FiscalPeriodRule",
+                    array: true,
+                    relation: { opposite: "createdBy", name: "fiscPeriodRuleLineCreated" }
+                },
+                fiscPeriodRuleLineUpdated: {
+                    name: "fiscPeriodRuleLineUpdated",
+                    type: "FiscalPeriodRule",
+                    array: true,
+                    relation: { opposite: "updatedBy", name: "fiscPeriodRuleLineUpdated" }
+                },
+                coaCreated: {
+                    name: "coaCreated",
+                    type: "ChartOfAccounts",
+                    array: true,
+                    relation: { opposite: "createdBy", name: "coa_create" }
+                },
+                coaUpdate: {
+                    name: "coaUpdate",
+                    type: "ChartOfAccounts",
+                    array: true,
+                    relation: { opposite: "updatedBy", name: "coa_update" }
+                },
+                companiesCreated: {
+                    name: "companiesCreated",
+                    type: "Company",
+                    array: true,
+                    relation: { opposite: "createdBy", name: "companyCreatedBy" }
+                },
+                companiesUpdated: {
+                    name: "companiesUpdated",
+                    type: "Company",
+                    array: true,
+                    relation: { opposite: "updatedBy", name: "companyUpdatedBy" }
+                },
+                companyGroupsCreated: {
+                    name: "companyGroupsCreated",
+                    type: "CompanyGroup",
+                    array: true,
+                    relation: { opposite: "createdBy", name: "companyGroupCreatedBy" }
+                },
+                companyGroupsUpdated: {
+                    name: "companyGroupsUpdated",
+                    type: "CompanyGroup",
+                    array: true,
+                    relation: { opposite: "updatedBy", name: "companyGroupUpdatedBy" }
+                },
+                addressCreated: {
+                    name: "addressCreated",
+                    type: "Address",
+                    array: true,
+                    relation: { opposite: "createdBy", name: "addressCreatedBy" }
+                },
+                addressUpdated: {
+                    name: "addressUpdated",
+                    type: "Address",
+                    array: true,
+                    relation: { opposite: "updatedBy", name: "addressUpdatedBy" }
+                },
                 lastLoginMethod: {
                     name: "lastLoginMethod",
                     type: "String",
@@ -340,6 +418,12 @@ export class SchemaType implements SchemaDef {
                     type: "Organization",
                     optional: true,
                     relation: { opposite: "users", fields: ["organizationId"], references: ["id"] }
+                },
+                countriesCreated: {
+                    name: "countriesCreated",
+                    type: "ISO3166Country",
+                    array: true,
+                    relation: { opposite: "createdBy", name: "countryCreatedBy" }
                 }
             },
             idFields: ["id"],
@@ -575,6 +659,42 @@ export class SchemaType implements SchemaDef {
                     type: "Fund",
                     array: true,
                     relation: { opposite: "organization", name: "fund" }
+                },
+                companies: {
+                    name: "companies",
+                    type: "Company",
+                    array: true,
+                    relation: { opposite: "organization", name: "companyOrganisation" }
+                },
+                companyGroups: {
+                    name: "companyGroups",
+                    type: "CompanyGroup",
+                    array: true,
+                    relation: { opposite: "organization", name: "companyGroupOrg" }
+                },
+                periodRules: {
+                    name: "periodRules",
+                    type: "FiscalPeriodRuleHeader",
+                    array: true,
+                    relation: { opposite: "organization", name: "orgPerionRuleHeader" }
+                },
+                fiscRulePeriods: {
+                    name: "fiscRulePeriods",
+                    type: "FiscalPeriodRule",
+                    array: true,
+                    relation: { opposite: "organization", name: "orgPerionRule" }
+                },
+                coaList: {
+                    name: "coaList",
+                    type: "ChartOfAccounts",
+                    array: true,
+                    relation: { opposite: "organization", name: "coaOrganisation" }
+                },
+                address: {
+                    name: "address",
+                    type: "Address",
+                    array: true,
+                    relation: { opposite: "organization", name: "orgAddress" }
                 },
                 createdAt: {
                     name: "createdAt",
@@ -854,35 +974,51 @@ export class SchemaType implements SchemaDef {
                 token: { type: "String" }
             }
         },
-        ISOCountry: {
-            name: "ISOCountry",
+        ISO3166Country: {
+            name: "ISO3166Country",
             fields: {
-                countryId: {
-                    name: "countryId",
+                id: {
+                    name: "id",
                     type: "Int",
                     id: true,
                     default: ExpressionUtils.call("autoincrement") as FieldDefault
-                },
-                code2: {
-                    name: "code2",
-                    type: "String",
-                    unique: true
-                },
-                code3: {
-                    name: "code3",
-                    type: "String",
-                    unique: true
-                },
-                number: {
-                    name: "number",
-                    type: "Int"
                 },
                 name: {
                     name: "name",
                     type: "String"
                 },
-                description: {
-                    name: "description",
+                alpha2: {
+                    name: "alpha2",
+                    type: "String",
+                    unique: true
+                },
+                alpha3: {
+                    name: "alpha3",
+                    type: "String",
+                    unique: true
+                },
+                countryCode: {
+                    name: "countryCode",
+                    type: "String"
+                },
+                iso3166: {
+                    name: "iso3166",
+                    type: "String"
+                },
+                region: {
+                    name: "region",
+                    type: "String"
+                },
+                subRegion: {
+                    name: "subRegion",
+                    type: "String"
+                },
+                intermediateRegion: {
+                    name: "intermediateRegion",
+                    type: "String"
+                },
+                intermediateRegionCode: {
+                    name: "intermediateRegionCode",
                     type: "String"
                 },
                 addresses: {
@@ -896,13 +1032,31 @@ export class SchemaType implements SchemaDef {
                     type: "AddressRegion",
                     array: true,
                     relation: { opposite: "country" }
+                },
+                companies: {
+                    name: "companies",
+                    type: "Company",
+                    array: true,
+                    relation: { opposite: "registeredCountry", name: "compRegCountry" }
+                },
+                userId: {
+                    name: "userId",
+                    type: "String",
+                    foreignKeyFor: [
+                        "createdBy"
+                    ] as readonly string[]
+                },
+                createdBy: {
+                    name: "createdBy",
+                    type: "User",
+                    relation: { opposite: "countriesCreated", name: "countryCreatedBy", fields: ["userId"], references: ["id"] }
                 }
             },
-            idFields: ["countryId"],
+            idFields: ["id"],
             uniqueFields: {
-                countryId: { type: "Int" },
-                code2: { type: "String" },
-                code3: { type: "String" }
+                id: { type: "Int" },
+                alpha2: { type: "String" },
+                alpha3: { type: "String" }
             }
         },
         ISO4217Currency: {
@@ -999,11 +1153,27 @@ export class SchemaType implements SchemaDef {
                 },
                 country: {
                     name: "country",
-                    type: "ISOCountry",
-                    relation: { opposite: "regions", fields: ["isoCountryId"], references: ["countryId"] }
+                    type: "ISO3166Country",
+                    relation: { opposite: "regions", fields: ["isoCountryId"], references: ["id"] }
                 },
-                name: {
-                    name: "name",
+                region: {
+                    name: "region",
+                    type: "String"
+                },
+                subRegion: {
+                    name: "subRegion",
+                    type: "String"
+                },
+                intermediateRegion: {
+                    name: "intermediateRegion",
+                    type: "String"
+                },
+                regionCode: {
+                    name: "regionCode",
+                    type: "String"
+                },
+                subRegionCode: {
+                    name: "subRegionCode",
                     type: "String"
                 }
             },
@@ -1015,8 +1185,8 @@ export class SchemaType implements SchemaDef {
         Address: {
             name: "Address",
             fields: {
-                addressID: {
-                    name: "addressID",
+                id: {
+                    name: "id",
                     type: "Int",
                     id: true,
                     default: ExpressionUtils.call("autoincrement") as FieldDefault
@@ -1046,6 +1216,11 @@ export class SchemaType implements SchemaDef {
                     type: "String",
                     optional: true
                 },
+                houseName: {
+                    name: "houseName",
+                    type: "String",
+                    optional: true
+                },
                 houseNumber: {
                     name: "houseNumber",
                     type: "Int",
@@ -1067,8 +1242,7 @@ export class SchemaType implements SchemaDef {
                 },
                 postCode: {
                     name: "postCode",
-                    type: "String",
-                    optional: true
+                    type: "String"
                 },
                 isoCountryId: {
                     name: "isoCountryId",
@@ -1079,29 +1253,75 @@ export class SchemaType implements SchemaDef {
                 },
                 country: {
                     name: "country",
-                    type: "ISOCountry",
-                    relation: { opposite: "addresses", fields: ["isoCountryId"], references: ["countryId"] }
+                    type: "ISO3166Country",
+                    relation: { opposite: "addresses", fields: ["isoCountryId"], references: ["id"] }
                 },
-                partnerId: {
-                    name: "partnerId",
-                    type: "String"
-                },
-                partners: {
-                    name: "partners",
+                partner: {
+                    name: "partner",
                     type: "Partner",
                     array: true,
-                    relation: { opposite: "address" }
+                    relation: { opposite: "address", name: "partnerAddress" }
                 },
-                companys: {
-                    name: "companys",
+                companyRegAddr: {
+                    name: "companyRegAddr",
                     type: "Company",
                     optional: true,
-                    relation: { opposite: "regsisteredAddress", name: "registereOfficeAddress" }
+                    relation: { opposite: "registeredAddress", name: "registeredOfficeAddress" }
+                },
+                createdAt: {
+                    name: "createdAt",
+                    type: "DateTime",
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                updatedAt: {
+                    name: "updatedAt",
+                    type: "DateTime",
+                    updatedAt: true,
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                createdById: {
+                    name: "createdById",
+                    type: "String",
+                    foreignKeyFor: [
+                        "createdBy"
+                    ] as readonly string[]
+                },
+                createdBy: {
+                    name: "createdBy",
+                    type: "User",
+                    relation: { opposite: "addressCreated", name: "addressCreatedBy", fields: ["createdById"], references: ["id"] }
+                },
+                updatedById: {
+                    name: "updatedById",
+                    type: "String",
+                    optional: true,
+                    foreignKeyFor: [
+                        "updatedBy"
+                    ] as readonly string[]
+                },
+                updatedBy: {
+                    name: "updatedBy",
+                    type: "User",
+                    optional: true,
+                    relation: { opposite: "addressUpdated", name: "addressUpdatedBy", fields: ["updatedById"], references: ["id"] }
+                },
+                organizationId: {
+                    name: "organizationId",
+                    type: "String",
+                    foreignKeyFor: [
+                        "organization"
+                    ] as readonly string[]
+                },
+                organization: {
+                    name: "organization",
+                    type: "Organization",
+                    optional: true,
+                    relation: { opposite: "address", name: "orgAddress", fields: ["organizationId"], references: ["id"] }
                 }
             },
-            idFields: ["addressID"],
+            idFields: ["id"],
             uniqueFields: {
-                addressID: { type: "Int" }
+                id: { type: "Int" }
             }
         },
         Apikey: {
@@ -1311,7 +1531,7 @@ export class SchemaType implements SchemaDef {
                 address: {
                     name: "address",
                     type: "Address",
-                    relation: { opposite: "partners", fields: ["addressId"], references: ["addressID"] }
+                    relation: { opposite: "partner", name: "partnerAddress", fields: ["addressId"], references: ["id"] }
                 },
                 createdAt: {
                     name: "createdAt",
@@ -1397,7 +1617,7 @@ export class SchemaType implements SchemaDef {
                     name: "address",
                     type: "Address",
                     originModel: "Partner",
-                    relation: { opposite: "partners", fields: ["addressId"], references: ["addressID"] }
+                    relation: { opposite: "partner", name: "partnerAddress", fields: ["addressId"], references: ["id"] }
                 },
                 createdAt: {
                     name: "createdAt",
@@ -1454,6 +1674,110 @@ export class SchemaType implements SchemaDef {
                 id: { type: "String" }
             }
         },
+        FiscalPeriodRuleHeader: {
+            name: "FiscalPeriodRuleHeader",
+            fields: {
+                id: {
+                    name: "id",
+                    type: "Int",
+                    id: true,
+                    default: ExpressionUtils.call("autoincrement") as FieldDefault
+                },
+                title: {
+                    name: "title",
+                    type: "String"
+                },
+                calendarBased: {
+                    name: "calendarBased",
+                    type: "Boolean",
+                    default: false as FieldDefault
+                },
+                rulePeriods: {
+                    name: "rulePeriods",
+                    type: "FiscalPeriodRule",
+                    array: true,
+                    relation: { opposite: "header", name: "period-rule-header" }
+                },
+                createdAt: {
+                    name: "createdAt",
+                    type: "DateTime",
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                updatedAt: {
+                    name: "updatedAt",
+                    type: "DateTime",
+                    optional: true,
+                    updatedAt: true,
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                createdById: {
+                    name: "createdById",
+                    type: "String",
+                    foreignKeyFor: [
+                        "createdBy"
+                    ] as readonly string[]
+                },
+                createdBy: {
+                    name: "createdBy",
+                    type: "User",
+                    relation: { opposite: "fiscPeriodRuleCreated", name: "fiscPeriodRuleCreated", fields: ["createdById"], references: ["id"] }
+                },
+                updatedById: {
+                    name: "updatedById",
+                    type: "String",
+                    optional: true,
+                    foreignKeyFor: [
+                        "updatedBy"
+                    ] as readonly string[]
+                },
+                updatedBy: {
+                    name: "updatedBy",
+                    type: "User",
+                    optional: true,
+                    relation: { opposite: "fiscPeriodRuleUpdated", name: "fiscPeriodRuleUpdated", fields: ["updatedById"], references: ["id"] }
+                },
+                organizationId: {
+                    name: "organizationId",
+                    type: "String",
+                    foreignKeyFor: [
+                        "organization"
+                    ] as readonly string[]
+                },
+                groupCompanies: {
+                    name: "groupCompanies",
+                    type: "CompanyGroup",
+                    array: true,
+                    relation: { opposite: "fiscPeriodRule", name: "fiscPerRuleCompGroup" }
+                },
+                companies: {
+                    name: "companies",
+                    type: "Company",
+                    array: true,
+                    relation: { opposite: "fiscalPeriodRule", name: "companyPeriodRule" }
+                },
+                coa: {
+                    name: "coa",
+                    type: "ChartOfAccounts",
+                    array: true,
+                    relation: { opposite: "fiscPeriodRule", name: "fiscPeriodRuleHeader" }
+                },
+                organization: {
+                    name: "organization",
+                    type: "Organization",
+                    optional: true,
+                    relation: { opposite: "periodRules", name: "orgPerionRuleHeader", fields: ["organizationId"], references: ["id"] }
+                },
+                deletedAt: {
+                    name: "deletedAt",
+                    type: "DateTime",
+                    optional: true
+                }
+            },
+            idFields: ["id"],
+            uniqueFields: {
+                id: { type: "Int" }
+            }
+        },
         FiscalPeriodRule: {
             name: "FiscalPeriodRule",
             fields: {
@@ -1463,12 +1787,12 @@ export class SchemaType implements SchemaDef {
                     id: true,
                     default: ExpressionUtils.call("autoincrement") as FieldDefault
                 },
-                name: {
-                    name: "name",
+                periodName: {
+                    name: "periodName",
                     type: "String"
                 },
-                monthNum: {
-                    name: "monthNum",
+                periodNum: {
+                    name: "periodNum",
                     type: "Int"
                 },
                 day: {
@@ -1479,19 +1803,77 @@ export class SchemaType implements SchemaDef {
                     name: "fiscPeriod",
                     type: "Int"
                 },
+                headerId: {
+                    name: "headerId",
+                    type: "Int",
+                    foreignKeyFor: [
+                        "header"
+                    ] as readonly string[]
+                },
+                header: {
+                    name: "header",
+                    type: "FiscalPeriodRuleHeader",
+                    relation: { opposite: "rulePeriods", name: "period-rule-header", fields: ["headerId"], references: ["id"] }
+                },
                 yearShift: {
                     name: "yearShift",
                     type: "Boolean"
                 },
-                calendarBased: {
-                    name: "calendarBased",
-                    type: "Boolean"
+                createdAt: {
+                    name: "createdAt",
+                    type: "DateTime",
+                    default: ExpressionUtils.call("now") as FieldDefault
                 },
-                companies: {
-                    name: "companies",
-                    type: "Company",
-                    array: true,
-                    relation: { opposite: "fiscPeriodRule", name: "fiscPeriodRule" }
+                updatedAt: {
+                    name: "updatedAt",
+                    type: "DateTime",
+                    optional: true,
+                    updatedAt: true,
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                createdById: {
+                    name: "createdById",
+                    type: "String",
+                    foreignKeyFor: [
+                        "createdBy"
+                    ] as readonly string[]
+                },
+                createdBy: {
+                    name: "createdBy",
+                    type: "User",
+                    relation: { opposite: "fiscPeriodRuleLineCreated", name: "fiscPeriodRuleLineCreated", fields: ["createdById"], references: ["id"] }
+                },
+                updatedById: {
+                    name: "updatedById",
+                    type: "String",
+                    optional: true,
+                    foreignKeyFor: [
+                        "updatedBy"
+                    ] as readonly string[]
+                },
+                updatedBy: {
+                    name: "updatedBy",
+                    type: "User",
+                    optional: true,
+                    relation: { opposite: "fiscPeriodRuleLineUpdated", name: "fiscPeriodRuleLineUpdated", fields: ["updatedById"], references: ["id"] }
+                },
+                deletedAt: {
+                    name: "deletedAt",
+                    type: "DateTime",
+                    optional: true
+                },
+                organizationId: {
+                    name: "organizationId",
+                    type: "String",
+                    foreignKeyFor: [
+                        "organization"
+                    ] as readonly string[]
+                },
+                organization: {
+                    name: "organization",
+                    type: "Organization",
+                    optional: true,
+                    relation: { opposite: "fiscRulePeriods", name: "orgPerionRule", fields: ["organizationId"], references: ["id"] }
                 }
             },
             idFields: ["id"],
@@ -1522,6 +1904,180 @@ export class SchemaType implements SchemaDef {
                 id: { type: "Int" }
             }
         },
+        ChartOfAccounts: {
+            name: "ChartOfAccounts",
+            fields: {
+                id: {
+                    name: "id",
+                    type: "Int",
+                    id: true,
+                    default: ExpressionUtils.call("autoincrement") as FieldDefault
+                },
+                name: {
+                    name: "name",
+                    type: "String",
+                    unique: true
+                },
+                companies: {
+                    name: "companies",
+                    type: "Company",
+                    array: true,
+                    relation: { opposite: "ChartOfAccounts", name: "chartOfAccounts" }
+                },
+                organizationId: {
+                    name: "organizationId",
+                    type: "String",
+                    foreignKeyFor: [
+                        "organization"
+                    ] as readonly string[]
+                },
+                organization: {
+                    name: "organization",
+                    type: "Organization",
+                    relation: { opposite: "coaList", name: "coaOrganisation", fields: ["organizationId"], references: ["id"] }
+                },
+                fiscalPeriodRuleId: {
+                    name: "fiscalPeriodRuleId",
+                    type: "Int",
+                    foreignKeyFor: [
+                        "fiscPeriodRule"
+                    ] as readonly string[]
+                },
+                fiscPeriodRule: {
+                    name: "fiscPeriodRule",
+                    type: "FiscalPeriodRuleHeader",
+                    relation: { opposite: "coa", name: "fiscPeriodRuleHeader", fields: ["fiscalPeriodRuleId"], references: ["id"] }
+                },
+                createdAt: {
+                    name: "createdAt",
+                    type: "DateTime",
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                updatedAt: {
+                    name: "updatedAt",
+                    type: "DateTime",
+                    updatedAt: true,
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                createdById: {
+                    name: "createdById",
+                    type: "String",
+                    foreignKeyFor: [
+                        "createdBy"
+                    ] as readonly string[]
+                },
+                createdBy: {
+                    name: "createdBy",
+                    type: "User",
+                    relation: { opposite: "coaCreated", name: "coa_create", fields: ["createdById"], references: ["id"] }
+                },
+                updatedById: {
+                    name: "updatedById",
+                    type: "String",
+                    optional: true,
+                    foreignKeyFor: [
+                        "updatedBy"
+                    ] as readonly string[]
+                },
+                updatedBy: {
+                    name: "updatedBy",
+                    type: "User",
+                    optional: true,
+                    relation: { opposite: "coaUpdate", name: "coa_update", fields: ["updatedById"], references: ["id"] }
+                }
+            },
+            idFields: ["id"],
+            uniqueFields: {
+                id: { type: "Int" },
+                name: { type: "String" }
+            }
+        },
+        CompanyGroup: {
+            name: "CompanyGroup",
+            fields: {
+                id: {
+                    name: "id",
+                    type: "Int",
+                    id: true,
+                    default: ExpressionUtils.call("autoincrement") as FieldDefault
+                },
+                name: {
+                    name: "name",
+                    type: "String"
+                },
+                fiscalPeriodRuleId: {
+                    name: "fiscalPeriodRuleId",
+                    type: "Int",
+                    foreignKeyFor: [
+                        "fiscPeriodRule"
+                    ] as readonly string[]
+                },
+                fiscPeriodRule: {
+                    name: "fiscPeriodRule",
+                    type: "FiscalPeriodRuleHeader",
+                    relation: { opposite: "groupCompanies", name: "fiscPerRuleCompGroup", fields: ["fiscalPeriodRuleId"], references: ["id"] }
+                },
+                companies: {
+                    name: "companies",
+                    type: "Company",
+                    array: true,
+                    relation: { opposite: "companyGroup", name: "companyGroup" }
+                },
+                organizationId: {
+                    name: "organizationId",
+                    type: "String",
+                    foreignKeyFor: [
+                        "organization"
+                    ] as readonly string[]
+                },
+                organization: {
+                    name: "organization",
+                    type: "Organization",
+                    relation: { opposite: "companyGroups", name: "companyGroupOrg", fields: ["organizationId"], references: ["id"] }
+                },
+                createdAt: {
+                    name: "createdAt",
+                    type: "DateTime",
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                updatedAt: {
+                    name: "updatedAt",
+                    type: "DateTime",
+                    updatedAt: true,
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                createdById: {
+                    name: "createdById",
+                    type: "String",
+                    foreignKeyFor: [
+                        "createdBy"
+                    ] as readonly string[]
+                },
+                createdBy: {
+                    name: "createdBy",
+                    type: "User",
+                    relation: { opposite: "companyGroupsCreated", name: "companyGroupCreatedBy", fields: ["createdById"], references: ["id"] }
+                },
+                updatedById: {
+                    name: "updatedById",
+                    type: "String",
+                    optional: true,
+                    foreignKeyFor: [
+                        "updatedBy"
+                    ] as readonly string[]
+                },
+                updatedBy: {
+                    name: "updatedBy",
+                    type: "User",
+                    optional: true,
+                    relation: { opposite: "companyGroupsUpdated", name: "companyGroupUpdatedBy", fields: ["updatedById"], references: ["id"] }
+                }
+            },
+            idFields: ["id"],
+            uniqueFields: {
+                id: { type: "Int" }
+            }
+        },
         Company: {
             name: "Company",
             fields: {
@@ -1539,41 +2095,134 @@ export class SchemaType implements SchemaDef {
                     name: "companyName",
                     type: "String"
                 },
+                tradingName: {
+                    name: "tradingName",
+                    type: "String"
+                },
                 registeredOfficeAddressId: {
                     name: "registeredOfficeAddressId",
                     type: "Int",
                     unique: true,
+                    optional: true,
                     foreignKeyFor: [
-                        "regsisteredAddress"
+                        "registeredAddress"
                     ] as readonly string[]
                 },
-                regsisteredAddress: {
-                    name: "regsisteredAddress",
+                registeredAddress: {
+                    name: "registeredAddress",
                     type: "Address",
-                    relation: { opposite: "companys", name: "registereOfficeAddress", fields: ["registeredOfficeAddressId"], references: ["addressID"] }
+                    optional: true,
+                    relation: { opposite: "companyRegAddr", name: "registeredOfficeAddress", fields: ["registeredOfficeAddressId"], references: ["id"] }
                 },
                 vatNumber: {
                     name: "vatNumber",
                     type: "String",
                     optional: true
                 },
-                fiscalPeriodRuleId: {
-                    name: "fiscalPeriodRuleId",
-                    type: "Int",
-                    foreignKeyFor: [
-                        "fiscPeriodRule"
-                    ] as readonly string[]
-                },
-                fiscPeriodRule: {
-                    name: "fiscPeriodRule",
-                    type: "FiscalPeriodRule",
-                    relation: { opposite: "companies", name: "fiscPeriodRule", fields: ["fiscalPeriodRuleId"], references: ["id"] }
-                },
                 postPeriod: {
                     name: "postPeriod",
                     type: "CompanyPostingPeriod",
                     array: true,
                     relation: { opposite: "company" }
+                },
+                fiscalPeriodRuleId: {
+                    name: "fiscalPeriodRuleId",
+                    type: "Int",
+                    foreignKeyFor: [
+                        "fiscalPeriodRule"
+                    ] as readonly string[]
+                },
+                fiscalPeriodRule: {
+                    name: "fiscalPeriodRule",
+                    type: "FiscalPeriodRuleHeader",
+                    relation: { opposite: "companies", name: "companyPeriodRule", fields: ["fiscalPeriodRuleId"], references: ["id"] }
+                },
+                organizationId: {
+                    name: "organizationId",
+                    type: "String",
+                    foreignKeyFor: [
+                        "organization"
+                    ] as readonly string[]
+                },
+                organization: {
+                    name: "organization",
+                    type: "Organization",
+                    relation: { opposite: "companies", name: "companyOrganisation", fields: ["organizationId"], references: ["id"] }
+                },
+                chartOfAccountsId: {
+                    name: "chartOfAccountsId",
+                    type: "Int",
+                    foreignKeyFor: [
+                        "ChartOfAccounts"
+                    ] as readonly string[]
+                },
+                ChartOfAccounts: {
+                    name: "ChartOfAccounts",
+                    type: "ChartOfAccounts",
+                    relation: { opposite: "companies", name: "chartOfAccounts", fields: ["chartOfAccountsId"], references: ["id"] }
+                },
+                companyGroupId: {
+                    name: "companyGroupId",
+                    type: "Int",
+                    optional: true,
+                    foreignKeyFor: [
+                        "companyGroup"
+                    ] as readonly string[]
+                },
+                companyGroup: {
+                    name: "companyGroup",
+                    type: "CompanyGroup",
+                    optional: true,
+                    relation: { opposite: "companies", name: "companyGroup", fields: ["companyGroupId"], references: ["id"] }
+                },
+                registeredCountryId: {
+                    name: "registeredCountryId",
+                    type: "Int",
+                    foreignKeyFor: [
+                        "registeredCountry"
+                    ] as readonly string[]
+                },
+                registeredCountry: {
+                    name: "registeredCountry",
+                    type: "ISO3166Country",
+                    relation: { opposite: "companies", name: "compRegCountry", fields: ["registeredCountryId"], references: ["id"] }
+                },
+                createdAt: {
+                    name: "createdAt",
+                    type: "DateTime",
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                updatedAt: {
+                    name: "updatedAt",
+                    type: "DateTime",
+                    updatedAt: true,
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                createdById: {
+                    name: "createdById",
+                    type: "String",
+                    foreignKeyFor: [
+                        "createdBy"
+                    ] as readonly string[]
+                },
+                createdBy: {
+                    name: "createdBy",
+                    type: "User",
+                    relation: { opposite: "companiesCreated", name: "companyCreatedBy", fields: ["createdById"], references: ["id"] }
+                },
+                updatedById: {
+                    name: "updatedById",
+                    type: "String",
+                    optional: true,
+                    foreignKeyFor: [
+                        "updatedBy"
+                    ] as readonly string[]
+                },
+                updatedBy: {
+                    name: "updatedBy",
+                    type: "User",
+                    optional: true,
+                    relation: { opposite: "companiesUpdated", name: "companyUpdatedBy", fields: ["updatedById"], references: ["id"] }
                 }
             },
             idFields: ["id"],
@@ -1651,13 +2300,6 @@ export class SchemaType implements SchemaDef {
                     type: "String",
                     optional: true
                 },
-                managedById: {
-                    name: "managedById",
-                    type: "String",
-                    foreignKeyFor: [
-                        "createdBy"
-                    ] as readonly string[]
-                },
                 organizationId: {
                     name: "organizationId",
                     type: "String",
@@ -1676,10 +2318,29 @@ export class SchemaType implements SchemaDef {
                     type: "Organization",
                     relation: { opposite: "funds", name: "fund", fields: ["organizationId"], references: ["id"], onDelete: "Cascade", hasDefault: true }
                 },
+                createdById: {
+                    name: "createdById",
+                    type: "String",
+                    foreignKeyFor: [
+                        "createdBy"
+                    ] as readonly string[]
+                },
                 createdBy: {
                     name: "createdBy",
                     type: "User",
-                    relation: { opposite: "funds", fields: ["managedById"], references: ["id"] }
+                    relation: { opposite: "fundsCreated", name: "fundCreatedBy", fields: ["createdById"], references: ["id"] }
+                },
+                managedById: {
+                    name: "managedById",
+                    type: "String",
+                    foreignKeyFor: [
+                        "managedBy"
+                    ] as readonly string[]
+                },
+                managedBy: {
+                    name: "managedBy",
+                    type: "User",
+                    relation: { opposite: "fundsManaged", name: "fundManagedBy", fields: ["managedById"], references: ["id"] }
                 },
                 fundType: {
                     name: "fundType",
@@ -1744,14 +2405,6 @@ export class SchemaType implements SchemaDef {
                     optional: true,
                     originModel: "Fund"
                 },
-                managedById: {
-                    name: "managedById",
-                    type: "String",
-                    originModel: "Fund",
-                    foreignKeyFor: [
-                        "createdBy"
-                    ] as readonly string[]
-                },
                 organizationId: {
                     name: "organizationId",
                     type: "String",
@@ -1773,11 +2426,33 @@ export class SchemaType implements SchemaDef {
                     originModel: "Fund",
                     relation: { opposite: "funds", name: "fund", fields: ["organizationId"], references: ["id"], onDelete: "Cascade", hasDefault: true }
                 },
+                createdById: {
+                    name: "createdById",
+                    type: "String",
+                    originModel: "Fund",
+                    foreignKeyFor: [
+                        "createdBy"
+                    ] as readonly string[]
+                },
                 createdBy: {
                     name: "createdBy",
                     type: "User",
                     originModel: "Fund",
-                    relation: { opposite: "funds", fields: ["managedById"], references: ["id"] }
+                    relation: { opposite: "fundsCreated", name: "fundCreatedBy", fields: ["createdById"], references: ["id"] }
+                },
+                managedById: {
+                    name: "managedById",
+                    type: "String",
+                    originModel: "Fund",
+                    foreignKeyFor: [
+                        "managedBy"
+                    ] as readonly string[]
+                },
+                managedBy: {
+                    name: "managedBy",
+                    type: "User",
+                    originModel: "Fund",
+                    relation: { opposite: "fundsManaged", name: "fundManagedBy", fields: ["managedById"], references: ["id"] }
                 },
                 fundType: {
                     name: "fundType",
@@ -1871,14 +2546,6 @@ export class SchemaType implements SchemaDef {
                     optional: true,
                     originModel: "Fund"
                 },
-                managedById: {
-                    name: "managedById",
-                    type: "String",
-                    originModel: "Fund",
-                    foreignKeyFor: [
-                        "createdBy"
-                    ] as readonly string[]
-                },
                 organizationId: {
                     name: "organizationId",
                     type: "String",
@@ -1900,11 +2567,33 @@ export class SchemaType implements SchemaDef {
                     originModel: "Fund",
                     relation: { opposite: "funds", name: "fund", fields: ["organizationId"], references: ["id"], onDelete: "Cascade", hasDefault: true }
                 },
+                createdById: {
+                    name: "createdById",
+                    type: "String",
+                    originModel: "Fund",
+                    foreignKeyFor: [
+                        "createdBy"
+                    ] as readonly string[]
+                },
                 createdBy: {
                     name: "createdBy",
                     type: "User",
                     originModel: "Fund",
-                    relation: { opposite: "funds", fields: ["managedById"], references: ["id"] }
+                    relation: { opposite: "fundsCreated", name: "fundCreatedBy", fields: ["createdById"], references: ["id"] }
+                },
+                managedById: {
+                    name: "managedById",
+                    type: "String",
+                    originModel: "Fund",
+                    foreignKeyFor: [
+                        "managedBy"
+                    ] as readonly string[]
+                },
+                managedBy: {
+                    name: "managedBy",
+                    type: "User",
+                    originModel: "Fund",
+                    relation: { opposite: "fundsManaged", name: "fundManagedBy", fields: ["managedById"], references: ["id"] }
                 },
                 fundType: {
                     name: "fundType",
@@ -1991,14 +2680,6 @@ export class SchemaType implements SchemaDef {
                     optional: true,
                     originModel: "Fund"
                 },
-                managedById: {
-                    name: "managedById",
-                    type: "String",
-                    originModel: "Fund",
-                    foreignKeyFor: [
-                        "createdBy"
-                    ] as readonly string[]
-                },
                 organizationId: {
                     name: "organizationId",
                     type: "String",
@@ -2020,11 +2701,33 @@ export class SchemaType implements SchemaDef {
                     originModel: "Fund",
                     relation: { opposite: "funds", name: "fund", fields: ["organizationId"], references: ["id"], onDelete: "Cascade", hasDefault: true }
                 },
+                createdById: {
+                    name: "createdById",
+                    type: "String",
+                    originModel: "Fund",
+                    foreignKeyFor: [
+                        "createdBy"
+                    ] as readonly string[]
+                },
                 createdBy: {
                     name: "createdBy",
                     type: "User",
                     originModel: "Fund",
-                    relation: { opposite: "funds", fields: ["managedById"], references: ["id"] }
+                    relation: { opposite: "fundsCreated", name: "fundCreatedBy", fields: ["createdById"], references: ["id"] }
+                },
+                managedById: {
+                    name: "managedById",
+                    type: "String",
+                    originModel: "Fund",
+                    foreignKeyFor: [
+                        "managedBy"
+                    ] as readonly string[]
+                },
+                managedBy: {
+                    name: "managedBy",
+                    type: "User",
+                    originModel: "Fund",
+                    relation: { opposite: "fundsManaged", name: "fundManagedBy", fields: ["managedById"], references: ["id"] }
                 },
                 fundType: {
                     name: "fundType",
@@ -2204,14 +2907,6 @@ export class SchemaType implements SchemaDef {
                     optional: true,
                     originModel: "Fund"
                 },
-                managedById: {
-                    name: "managedById",
-                    type: "String",
-                    originModel: "Fund",
-                    foreignKeyFor: [
-                        "createdBy"
-                    ] as readonly string[]
-                },
                 organizationId: {
                     name: "organizationId",
                     type: "String",
@@ -2233,11 +2928,33 @@ export class SchemaType implements SchemaDef {
                     originModel: "Fund",
                     relation: { opposite: "funds", name: "fund", fields: ["organizationId"], references: ["id"], onDelete: "Cascade", hasDefault: true }
                 },
+                createdById: {
+                    name: "createdById",
+                    type: "String",
+                    originModel: "Fund",
+                    foreignKeyFor: [
+                        "createdBy"
+                    ] as readonly string[]
+                },
                 createdBy: {
                     name: "createdBy",
                     type: "User",
                     originModel: "Fund",
-                    relation: { opposite: "funds", fields: ["managedById"], references: ["id"] }
+                    relation: { opposite: "fundsCreated", name: "fundCreatedBy", fields: ["createdById"], references: ["id"] }
+                },
+                managedById: {
+                    name: "managedById",
+                    type: "String",
+                    originModel: "Fund",
+                    foreignKeyFor: [
+                        "managedBy"
+                    ] as readonly string[]
+                },
+                managedBy: {
+                    name: "managedBy",
+                    type: "User",
+                    originModel: "Fund",
+                    relation: { opposite: "fundsManaged", name: "fundManagedBy", fields: ["managedById"], references: ["id"] }
                 },
                 fundType: {
                     name: "fundType",
@@ -2354,14 +3071,6 @@ export class SchemaType implements SchemaDef {
                     optional: true,
                     originModel: "Fund"
                 },
-                managedById: {
-                    name: "managedById",
-                    type: "String",
-                    originModel: "Fund",
-                    foreignKeyFor: [
-                        "createdBy"
-                    ] as readonly string[]
-                },
                 organizationId: {
                     name: "organizationId",
                     type: "String",
@@ -2383,11 +3092,33 @@ export class SchemaType implements SchemaDef {
                     originModel: "Fund",
                     relation: { opposite: "funds", name: "fund", fields: ["organizationId"], references: ["id"], onDelete: "Cascade", hasDefault: true }
                 },
+                createdById: {
+                    name: "createdById",
+                    type: "String",
+                    originModel: "Fund",
+                    foreignKeyFor: [
+                        "createdBy"
+                    ] as readonly string[]
+                },
                 createdBy: {
                     name: "createdBy",
                     type: "User",
                     originModel: "Fund",
-                    relation: { opposite: "funds", fields: ["managedById"], references: ["id"] }
+                    relation: { opposite: "fundsCreated", name: "fundCreatedBy", fields: ["createdById"], references: ["id"] }
+                },
+                managedById: {
+                    name: "managedById",
+                    type: "String",
+                    originModel: "Fund",
+                    foreignKeyFor: [
+                        "managedBy"
+                    ] as readonly string[]
+                },
+                managedBy: {
+                    name: "managedBy",
+                    type: "User",
+                    originModel: "Fund",
+                    relation: { opposite: "fundsManaged", name: "fundManagedBy", fields: ["managedById"], references: ["id"] }
                 },
                 fundType: {
                     name: "fundType",
@@ -2525,14 +3256,6 @@ export class SchemaType implements SchemaDef {
                     optional: true,
                     originModel: "Fund"
                 },
-                managedById: {
-                    name: "managedById",
-                    type: "String",
-                    originModel: "Fund",
-                    foreignKeyFor: [
-                        "createdBy"
-                    ] as readonly string[]
-                },
                 organizationId: {
                     name: "organizationId",
                     type: "String",
@@ -2554,11 +3277,33 @@ export class SchemaType implements SchemaDef {
                     originModel: "Fund",
                     relation: { opposite: "funds", name: "fund", fields: ["organizationId"], references: ["id"], onDelete: "Cascade", hasDefault: true }
                 },
+                createdById: {
+                    name: "createdById",
+                    type: "String",
+                    originModel: "Fund",
+                    foreignKeyFor: [
+                        "createdBy"
+                    ] as readonly string[]
+                },
                 createdBy: {
                     name: "createdBy",
                     type: "User",
                     originModel: "Fund",
-                    relation: { opposite: "funds", fields: ["managedById"], references: ["id"] }
+                    relation: { opposite: "fundsCreated", name: "fundCreatedBy", fields: ["createdById"], references: ["id"] }
+                },
+                managedById: {
+                    name: "managedById",
+                    type: "String",
+                    originModel: "Fund",
+                    foreignKeyFor: [
+                        "managedBy"
+                    ] as readonly string[]
+                },
+                managedBy: {
+                    name: "managedBy",
+                    type: "User",
+                    originModel: "Fund",
+                    relation: { opposite: "fundsManaged", name: "fundManagedBy", fields: ["managedById"], references: ["id"] }
                 },
                 fundType: {
                     name: "fundType",
@@ -2854,8 +3599,8 @@ export class SchemaType implements SchemaDef {
                     type: "String",
                     optional: true
                 },
-                organizationRole: {
-                    name: "organizationRole",
+                organizationRoles: {
+                    name: "organizationRoles",
                     type: "String",
                     optional: true
                 },

@@ -5,7 +5,7 @@
 
 /* eslint-disable */
 
-import { schema as $schema, type SchemaType as $Schema } from "./schema-lite";
+import { schema as $schema, type SchemaType as $Schema } from "./schema-lite.js";
 import type { ModelResult as $ModelResult, TypeDefResult as $TypeDefResult } from "@zenstackhq/orm";
 export type TodoList = $ModelResult<$Schema, "TodoList">;
 export type PostingPeriod = $ModelResult<$Schema, "PostingPeriod">;
@@ -19,7 +19,7 @@ export type Member = $ModelResult<$Schema, "Member">;
 export type TeamMember = $ModelResult<$Schema, "TeamMember">;
 export type Invitation = $ModelResult<$Schema, "Invitation">;
 export type Session = $ModelResult<$Schema, "Session">;
-export type ISOCountry = $ModelResult<$Schema, "ISOCountry">;
+export type ISO3166Country = $ModelResult<$Schema, "ISO3166Country">;
 export type ISO4217Currency = $ModelResult<$Schema, "ISO4217Currency">;
 export type AddressRegion = $ModelResult<$Schema, "AddressRegion">;
 export type Address = $ModelResult<$Schema, "Address">;
@@ -27,8 +27,11 @@ export type Apikey = $ModelResult<$Schema, "Apikey">;
 export type GlAccount = $ModelResult<$Schema, "GlAccount">;
 export type Partner = $ModelResult<$Schema, "Partner">;
 export type ArAPPartner = $ModelResult<$Schema, "ArAPPartner">;
+export type FiscalPeriodRuleHeader = $ModelResult<$Schema, "FiscalPeriodRuleHeader">;
 export type FiscalPeriodRule = $ModelResult<$Schema, "FiscalPeriodRule">;
 export type Parameter = $ModelResult<$Schema, "Parameter">;
+export type ChartOfAccounts = $ModelResult<$Schema, "ChartOfAccounts">;
+export type CompanyGroup = $ModelResult<$Schema, "CompanyGroup">;
 export type Company = $ModelResult<$Schema, "Company">;
 export type CompanyPostingPeriod = $ModelResult<$Schema, "CompanyPostingPeriod">;
 export type Fund = $ModelResult<$Schema, "Fund">;

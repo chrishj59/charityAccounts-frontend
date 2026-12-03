@@ -5,7 +5,7 @@ import { Toast, ToastMessage } from 'primereact/toast';
 import { useRef, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useSession } from '~/src/lib/auth-client';
+
 import {
   orgInputSchema,
   orgInputValues,
@@ -16,7 +16,6 @@ import {
   //orgCreateAction,
   signUpUserOrgAction,
 } from '~/src/actions/auth/signup-organisation';
-import { getSession } from 'better-auth/api';
 
 import { Button } from 'primereact/button';
 import { classNames } from 'primereact/utils';

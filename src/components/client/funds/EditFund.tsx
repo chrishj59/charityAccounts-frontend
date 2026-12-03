@@ -37,7 +37,6 @@ import { schema } from '~/zenstack/schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { getGbpFormatter } from '~/src/lib/Intl/numberFormatter';
 import { getShortDateFormatter } from '~/src/lib/Intl/dateFormatter';
-import { ISOCountryCheckedCreateInput } from '../../../../zenstack/input';
 
 import {
   FundEditFormValues,
@@ -178,19 +177,19 @@ export default function EditFund({
       createdBy: true,
       organization: true,
       // ZenStack v3 chained delegate — nest through each level
-      RestrictedFund: {
-        include: {
-          DesignatedFund: {
-            include: {
-              designationCreatedBy: true,
-              designationReleasedBy: true,
-              designatedBy: true,
-              currency: true,
-              balances: true,
-            },
-          },
-        },
-      },
+      // RestrictedFund: {
+      //   include: {
+      //     DesignatedFund: {
+      //       include: {
+      //         designationCreatedBy: true,
+      //         designationReleasedBy: true,
+      //         designatedBy: true,
+      //         currency: true,
+      //         balances: true,
+      //       },
+      //     },
+      //   },
+      // },
     },
   });
 

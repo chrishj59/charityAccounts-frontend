@@ -1,14 +1,28 @@
-import { FiscalPeriodRule } from '~/zenstack/models';
+import { FiscalPeriodRule, FiscalPeriodRuleHeader } from '~/zenstack/models';
 
-import { getLoggedInSession } from '~/src/utils/helper';
-import { authDb } from '~/src/lib/db';
-import FiscalPeriod from '~/src/components/client/setup/fiscalPeriodRule';
+import { getUserDb } from '~/src/lib/db';
+
+import { auth } from '~/src/lib/auth';
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+
+import FiscPeriodRuleUI from '~/src/components/client/setup/config/fiscalPeriodRule';
 
 export default async function FisPeriod() {
-  const session = getLoggedInSession();
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
 
-  const rules: FiscalPeriodRule[] = await authDb.fiscalPeriodRule.findMany();
+  if (!session) {
+    redirect('/unauthorised');
+  }
+  const userId = session.user.id;
+  const orgId = session.session.activeOrganizationId ?? '';
+  const userDb = await getUserDb(userId, orgId);
+
+  const rules: FiscalPeriodRuleHeader[] =
+    await userDb.fiscalPeriodRuleHeader.findMany();
   console.log(`rules returned 2 ${JSON.stringify(rules)}`);
-
-  return <FiscalPeriod fiscRules={rules} />;
+  // return <div>FisPrriod</div>;
+  return <FiscPeriodRuleUI fiscRules={rules} orgId={orgId} userId={userId} />;
 }

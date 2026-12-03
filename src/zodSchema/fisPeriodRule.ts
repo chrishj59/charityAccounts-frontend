@@ -3,29 +3,37 @@ import z from 'zod';
 export const fiscalPeriodRuleSchema = z
   .object({
     id: z.int(),
-    name: z.string(),
-    monthNum: z.int(),
+
+    periodName: z.string(),
+    periodNum: z.int(),
     day: z.int(),
     fiscPeriod: z.int(),
-    yearShift: z.boolean(),
-    calendarBased: z.boolean(),
+    yearShift: z.boolean().optional(),
+    organizationId: z.string(),
   })
   .superRefine((values, context) => {
-    if (!values.calendarBased && !values.monthNum) {
+    if (!values.periodName) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'Please add Month number',
+        message: 'Please enter Period Name',
         path: ['monthNum'],
       });
     }
-    if (!values.calendarBased && !values.day) {
+    if (!values.periodNum) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'Please add day of the month',
+        message: 'Please add Period number',
         path: ['monthNum'],
       });
     }
-    if (!values.calendarBased && !values.fiscPeriod) {
+    if (!values.day) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Please add period day of the month',
+        path: ['monthNum'],
+      });
+    }
+    if (!values.fiscPeriod) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
         message: 'Please add Fiscal Period number',
@@ -35,3 +43,13 @@ export const fiscalPeriodRuleSchema = z
   });
 
 export type FiscPeriodRuleFormValues = z.infer<typeof fiscalPeriodRuleSchema>;
+
+export const fiscalPeriodRuleHeaderSchema = z.object({
+  title: z.string().min(5, 'Title is required'),
+  calendarBased: z.boolean(),
+  fiscalPeriodRules: z.array(fiscalPeriodRuleSchema).optional(),
+});
+
+export type FiscalPeriodRuleHeaderFormValues = z.infer<
+  typeof fiscalPeriodRuleHeaderSchema
+>;

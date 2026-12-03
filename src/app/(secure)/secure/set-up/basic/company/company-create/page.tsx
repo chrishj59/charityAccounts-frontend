@@ -14,6 +14,7 @@ import { OrganisationUI } from '~/src/types/ui-types/organisation';
 import {
   ISO3166Country,
   OrgIdentificationType,
+  OrgLegalForm,
   OrgPlanType,
 } from '~/zenstack/models';
 
@@ -81,7 +82,7 @@ export default async function CreateCompany() {
       createdAt: new Date(data.createdAt),
       metadata: data?.metadata,
       tradingName: data.tradingName,
-      legalForm: data.legalForm,
+      legalForm: data.legalForm as OrgLegalForm,
       legalName: data.legalName,
       charityNumber: data.charityNumber,
       taxRef: data.taxRef,

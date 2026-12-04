@@ -1,8 +1,5 @@
 'use client';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
-import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
-import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
+
 import { CircleCheck, Info, TriangleAlert, X } from 'lucide-react';
 import { Toast } from '@primereact/ui/toast';
 import {

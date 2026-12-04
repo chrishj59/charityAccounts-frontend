@@ -19,7 +19,7 @@ export default function PrimeSSRProvider({
   return (
     <PrimeReactProvider
       theme={{ preset: Material }}
-      license={process.env.NEXT_PUBLIC_PRIMEREACT_LICENSE}
+      license={process.env.NEXT_PUBLIC_PRIME_LICENSE}
       stylesheet={styledStyleSheet}
     >
       {children}

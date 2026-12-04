@@ -1,3 +1,5 @@
+'use client';
+
 import { Toolbar } from '@primereact/ui/toolbar';
 import React from 'react';
 

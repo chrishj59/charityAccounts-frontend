@@ -6,7 +6,7 @@
     "seed": "ts-node ./zenstack/seed.ts"
   },
   "scripts": {
-    "db:generate": "zen generate --lite",
+    "db:generate": "zen generate --lite && node scripts/fix-zenstack-imports.mjs",
     "db:push": "zen db push",
     "auth:generate": "pnpm dlx @better-auth/cli@1.4.21 generate",
     "auth:migrate": "pnpm dlx @better-auth/cli@1.4.21 migrate",

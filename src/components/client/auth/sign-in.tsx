@@ -88,6 +88,7 @@ export default function SignIn() {
               <Label htmlFor='password'>Password</Label>
               <IconField.Root>
                 <InputPassword
+                  className='w-full'
                   id='password'
                   placeholder='Password'
                   autoComplete='current-password'

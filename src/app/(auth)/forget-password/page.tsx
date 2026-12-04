@@ -1,24 +1,14 @@
 'use client';
 
-// import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from 'primereact/button';
-// import {
-//     // Card,
-//     CardContent,
-//     CardDescription,
-//     CardFooter,
-//     CardHeader,
-//     CardTitle,
-// } from '@/components/ui/card';
-import { Card } from 'primereact/card';
-import { InputText } from 'primereact/inputtext';
-// import { Label } from '@/components/ui/label';
+import { Button } from '@primereact/ui/button';
+import { Card } from '@primereact/ui/card';
+import { InputText } from '@primereact/ui/inputtext';
 import { client } from '~/src/lib/auth-client';
-import { AlertCircle, ArrowLeft, CheckCircle2 } from 'lucide-react';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 export default function Component() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -30,7 +20,7 @@ export default function Component() {
     setError('');
 
     try {
-      const res = await client.requestPasswordReset({
+      await client.requestPasswordReset({
         email,
         redirectTo: '/reset-password',
       });
@@ -41,86 +31,47 @@ export default function Component() {
       setIsSubmitting(false);
     }
   };
-  const footerCheckEmail = (
-    <Button outlined className='w-full' onClick={() => setIsSubmitted(false)}>
-      <div className='pi pi-arrow-left mr-2 h-4 w-4'>
-        {' '}
-        Back to reset password{' '}
-      </div>
-    </Button>
-  );
 
-  const footerForgotPassword = (
-    <div className='className="flex justify-center'>
-      <Link href='/sign-in' className='p-button'>
-        Back to sign in
-      </Link>
-    </div>
-  );
   if (isSubmitted) {
     return (
       <main className='flex flex-col items-center justify-center min-h-[calc(100vh-10rem)]'>
-        <Card
-          className='w-[350px]'
-          title='Check your email '
-          subTitle="We've sent a password reset link to your email"
-          footer={footerCheckEmail}
-        >
-          {/* <CardHeader>
-                        <CardTitle>Check your email</CardTitle>
-                        <CardDescription>
-                            We've sent a password reset link to your email.
-                        </CardDescription>
-                    </CardHeader> */}
-          {/* <CardContent>  */}
-          <div className='border-round-lg'>
+        <Card.Root className='w-[350px]'>
+          <Card.Header>
+            <Card.Title>Check your email</Card.Title>
+            <Card.Subtitle>
+              We&apos;ve sent a password reset link to your email
+            </Card.Subtitle>
+          </Card.Header>
+          <Card.Content>
             <div>
-              <span className='pi pi-check-circle' />
-              If you don't see the email, check your spam folder.
+              <span className='pi pi-check-circle' /> If you don&apos;t see the
+              email, check your spam folder.
             </div>
-          </div>
-          {/* <Alert>
-                            <CheckCircle2 className="h-4 w-4" />
-                            <AlertDescription>
-                                If you don't see the email, check your spam
-                                folder.
-                            </AlertDescription>
-                        </Alert> */}
-          {/* </CardContent> */}
-          {/* <CardFooter>
-                        <Button
-                            variant="outline"
-                            className="w-full"
-                            onClick={() => setIsSubmitted(false)}
-                        >
-                            <ArrowLeft className="mr-2 h-4 w-4" /> Back to reset </
-                            password
-                        </Button>
-                    </CardFooter> */}
-        </Card>
+          </Card.Content>
+          <Card.Footer>
+            <Button
+              variant='outlined'
+              className='w-full'
+              onClick={() => setIsSubmitted(false)}
+            >
+              <span className='pi pi-arrow-left mr-2' />
+              Back to reset password
+            </Button>
+          </Card.Footer>
+        </Card.Root>
       </main>
     );
   }
 
   return (
     <main className='flex flex-col items-center justify-center min-h-[calc(100vh-10rem)]'>
-      {/* Radial gradient for the container to give a faded look */}
-      <div className='absolute pointer-events-none inset-0 flex items-center justify-center dark:bg-black bg-white [mask-image:radial-gradient(ellipse_at_center,transparent_20%,black)]'></div>
-      <Card
-        className='w-[350px]'
-        title='Forgot password'
-        subTitle='Enter your email to reset your password'
-        footer={footerForgotPassword}
-      >
-        {/* <CardHeader>
-                    <CardTitle>Forgot password</CardTitle>
-                    <CardDescription>
-                        Enter your email to reset your password
-                    </CardDescription>
-                </CardHeader> */}
-        {/* <CardContent> */}
-        <form onSubmit={handleSubmit}>
-          <div className='grid w-full items-center gap-4'>
+      <Card.Root className='w-[350px]'>
+        <Card.Header>
+          <Card.Title>Forgot password</Card.Title>
+          <Card.Subtitle>Enter your email to reset your password</Card.Subtitle>
+        </Card.Header>
+        <Card.Content>
+          <form onSubmit={handleSubmit}>
             <div className='flex flex-col space-y-1.5'>
               <label htmlFor='email'>Email</label>
               <InputText
@@ -128,34 +79,36 @@ export default function Component() {
                 type='email'
                 placeholder='Enter your email'
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  setEmail(e.target.value)
+                }
                 required
               />
             </div>
-          </div>
-          {error && (
-            // <Alert variant='destructive' className='mt-4'>
-            <div>
-              <span className='pi pi-check-circle' />
-              {/* <AlertCircle className='h-4 w-4' /> */}
-              {/* <AlertDescription>{error}</AlertDescription> */}
-              {error}
-            </div>
-            // </Alert>
-          )}
-          <Button className='w-full mt-4' type='submit' disabled={isSubmitting}>
-            {isSubmitting ? 'Sending...' : 'Send reset link'}
-          </Button>
-        </form>
-        {/* </CardContent> */}
-        {/* <CardFooter className='flex justify-center'>
-          <Link href='/sign-in'>
-            <Button variant='link' className='px-0'>
-              Back to sign in
+            {error && (
+              <div className='mt-4'>
+                <span className='pi pi-check-circle' /> {error}
+              </div>
+            )}
+            <Button
+              className='w-full mt-4'
+              type='submit'
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Sending...' : 'Send reset link'}
             </Button>
-          </Link>
-        </CardFooter> */}
-      </Card>
+          </form>
+        </Card.Content>
+        <Card.Footer>
+          <Button
+            variant='link'
+            className='w-full'
+            onClick={() => router.push('/sign-in')}
+          >
+            Back to sign in
+          </Button>
+        </Card.Footer>
+      </Card.Root>
     </main>
   );
 }

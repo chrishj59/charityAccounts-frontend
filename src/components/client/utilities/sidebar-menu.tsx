@@ -203,7 +203,7 @@ export default function SidebarMenu({
 
   return (
     <div className='mx-3 mt-3 overflow-hidden rounded-lg border border-surface-200 dark:border-surface-700'>
-      <Sidebar.Layout className='relative! min-h-[calc(100vh-8rem)]'>
+      <Sidebar.Layout className='relative! h-[calc(100vh-11rem)]'>
         {isMobile && <Sidebar.Backdrop className='absolute!' />}
         <Sidebar.Root
           id='main-nav'
@@ -212,8 +212,8 @@ export default function SidebarMenu({
           defaultOpen={!isMobile}
         >
           <Sidebar.Spacer />
-          <Sidebar.Aside>
-            <Sidebar.Panel>
+          <Sidebar.Aside className='h-full!'>
+            <Sidebar.Panel className='h-full!'>
               <Sidebar.Header>
                 <Sidebar.Menu>
                   <Sidebar.MenuItem>
@@ -260,7 +260,7 @@ export default function SidebarMenu({
             </Sidebar.Panel>
           </Sidebar.Aside>
         </Sidebar.Root>
-        <Sidebar.Main>
+        <Sidebar.Main className='h-full overflow-y-auto'>
           <header className='flex h-12 items-center gap-2 border-b border-surface-200 px-4 dark:border-surface-700'>
             <Sidebar.Trigger
               as={Button}

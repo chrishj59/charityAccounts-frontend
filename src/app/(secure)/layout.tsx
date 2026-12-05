@@ -3,11 +3,8 @@ import { headers } from 'next/headers';
 import { redirect, RedirectType } from 'next/navigation';
 
 import MainToolbar from '~/src/components/client/utilities/main-toolbar';
+import SidebarMenu from '~/src/components/client/utilities/sidebar-menu';
 import { auth } from '~/src/lib/auth';
-
-interface MainLayoutProps {
-  children: React.ReactNode;
-}
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -47,7 +44,7 @@ export default async function SecureLayout({ children }: MainLayoutProps) {
   return (
     <main>
       <MainToolbar title={`Rationes Charitatis - ${session.user.name}`} />
-      {children}
+      <SidebarMenu>{children}</SidebarMenu>
     </main>
   );
 }

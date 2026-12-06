@@ -1,53 +1,65 @@
-// import { LayoutProvider } from '../layout/context/layoutcontext';
+'use client';
+import type { Metadata } from 'next';
+import { Inter, Geist_Mono } from 'next/font/google';
+import './globals.css';
+import PrimeSSRProvider from '~/src/components/prime-ssr-provider';
+import { ThemeProvider } from '~/src/components/theme-provider';
+import AppToolbar from '../components/client/utilities/appToolBar';
+import { CharitatisToaster } from '~/src/common/charitatisToaster';
+import { AppRouterCacheProvider } from '@mui/material-nextjs/v14-appRouter';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  QuerySettingsProvider,
+  type FetchFn,
+} from '@zenstackhq/tanstack-query/react';
 
-import 'primeflex/primeflex.css';
-import 'primeicons/primeicons.css';
-import { PrimeReactProvider } from 'primereact/api';
-import 'primereact/resources/primereact.css';
-import { twMerge } from 'tailwind-merge';
-import Tailwind from 'primereact/passthrough/tailwind';
-import '~/src/styles/layout/layout.scss';
-import '~/src/styles/globals.css';
+import { PageTitleProvider, usePageTitle } from '~/src/lib/page-title-context';
 
-import Footer from './components/footer';
-import { Suspense } from 'react';
+const inter = Inter({
+  variable: '--font-inter',
+  subsets: ['latin'],
+});
 
-import Providers from './providers';
+const geistMono = Geist_Mono({
+  variable: '--font-geist-mono',
+  subsets: ['latin'],
+});
 
-interface RootLayoutProps {
+// export const metadata: Metadata = {
+//   title: 'PrimeReact + Next.js',
+//   description: 'PrimeReact v11 Next.js starter',
+// };
+
+const queryClient = new QueryClient();
+export default function RootLayout({
+  children,
+}: Readonly<{
   children: React.ReactNode;
-}
-
-export default async function RootLayout({ children }: RootLayoutProps) {
-  const value = {
-    ripple: true,
-  };
-
+}>) {
   return (
-    <html lang='en' suppressHydrationWarning>
-      <head>
-        <link
-          id='theme-link'
-          href={`/theme/theme-light/purple/theme.css`}
-          rel='stylesheet'
-        ></link>
-      </head>
-      <body>
-        <Suspense>
-          <Providers>{children}</Providers>
-          {/* <PrimeReactProvider>
-            {/* <div className='flex  min-h-screen '> */}
-          {/* <LayoutProvider>
-              <TanstackProvider>{children}</TanstackProvider>
-            </LayoutProvider> */}
-          {/* </div> */}
-          {/* <div className='fixed bottom-0  right-0 left-0 '>
-              <div className='flex align-self-center align-items-center justify-content-center '>
-                <Footer />
-              </div>
-            </div>
-          </PrimeReactProvider> */}
-        </Suspense>
+    <html
+      lang='en'
+      className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <body className='min-h-full flex flex-col'>
+        <QueryClientProvider client={queryClient}>
+          <AppRouterCacheProvider>
+            <ThemeProvider
+              attribute='class'
+              defaultTheme='system'
+              enableSystem
+              disableTransitionOnChange
+            >
+              <PrimeSSRProvider>
+                <QuerySettingsProvider value={{ endpoint: '/api/model' }}>
+                  <PageTitleProvider>{children}</PageTitleProvider>
+                </QuerySettingsProvider>
+                <CharitatisToaster />
+              </PrimeSSRProvider>
+            </ThemeProvider>
+          </AppRouterCacheProvider>
+        </QueryClientProvider>
       </body>
     </html>
   );

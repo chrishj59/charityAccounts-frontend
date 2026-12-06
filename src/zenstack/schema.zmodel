@@ -1,0 +1,996 @@
+enum Role {
+  MANAGER
+  RECEIVABLE_POSTER
+  PAYABLE_POSTER
+  GL_POSTER
+  RECEIVABLE_DISPLAY
+  CLERK
+  user
+  member
+  admin
+  TenantAdmin
+  FundAdmin
+  TenantUser
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env('DATABASE_URL')
+  defaultSchema = 'charitatis'
+}
+
+
+
+plugin policy {
+  provider = '@zenstackhq/plugin-policy'
+}
+
+plugin softDelete {
+  provider = '@zenstackhq/plugin-soft-delete'
+}
+
+
+
+
+
+/// Shape of the `auth()` function
+// type Auth {
+//   userId           String  @id
+//   organizationId   String?
+//   organizationRoles String?
+//   role             String
+//   @@auth
+// }
+
+type Auth {
+  id          String @id
+  orgId       String?
+  roles       String[]
+  isSiteAdmin Boolean
+  @@auth
+}
+
+enum OrgLegalForm {
+  SoleTrader
+  Company
+
+}
+enum OrgIdentificationType {
+  UTR_tax_ref
+  Company_Number
+  Charity_number
+}
+enum OrgPlanEnum {
+  Trial
+  Free
+  Standard
+  Premium
+}
+
+enum PersonType {
+  Person
+  Organisation
+}
+
+enum FundType {
+  General
+  Designated
+  Income
+  Expendable
+  Permanent
+}
+
+enum FundCategory {
+  GeneralFund
+  RestrictedFund
+}
+
+enum RestrictedCategory {
+  DesignatedFund
+  IncomeFund
+  EndownmentPermanent
+  EndownmentExpendable
+}
+
+enum Honorific {
+  Mr
+  Ms
+  Miss
+  Mrs
+  Dr
+  Prof
+  Mx
+  Organisation
+}
+
+
+
+model TodoList {
+  id             String        @id @default(cuid())
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  name           String
+  owner          User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  ownerId        String        @default(auth().id) //@allow('update', false)
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String?       @default(auth().orgId) //@allow('update', false)
+  todos          Todo[]
+
+  // deny anonymous users
+  @@deny('all', auth() == null)
+
+  // deny access to lists that don't belong to the user's active organization
+  @@allow('all', auth().orgId == organizationId)
+
+  // users can create lists for themselves
+  @@allow('create', auth().id == ownerId)
+
+  // full access to: list owner, org owner, and org admins
+  @@allow('all', auth().id == ownerId )
+
+  // if the list belongs to an org, it's readable to all members
+  @@allow('read', auth().orgId != null)
+}
+
+model PostingPeriod {
+  id             Int                    @id @default(autoincrement())
+  year           Int
+  period         Int
+  open           Boolean
+  postPeriod     CompanyPostingPeriod []
+
+  organization   Organization?          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String?                @default(auth().orgId) //@allow('update', false)
+  createdById    String
+  createdBy      User                   @relation('postPeriodCreatedBy', fields:[createdById], references: [id])
+  updatedById    String?
+  updatedBy      User?                  @relation(name: 'postPeriodUpdatedBy',fields: [updatedById], references: [id])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime? @updatedAt
+
+
+
+
+  // deny anonymous users
+  @@deny('all', auth() == null)
+
+  // deny access to lists that don't belong to the user's active organization
+  @@allow('all', auth().orgId == organizationId)
+
+  
+
+  // if the list belongs to an org, it's readable to all members
+  // @@allow('read', organizationId != null)
+  @@allow('all', auth().isSiteAdmin)
+}
+
+model Todo {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  title     String
+  done      Boolean  @default(false)
+  listId    String
+  list      TodoList @relation(fields: [listId], references: [id], onDelete: Cascade)
+
+  // full access if the parent TodoList is readable
+  @@allow('all', check(list, 'read'))
+}
+
+model User {
+  id                          String           @id @default(cuid())
+  honorific                   Honorific        @default(Mr)
+  name                        String           @default('')
+  displayName                 String           @length(1,  40, 'Display name is required up to 40 characters') @default('')
+  firstName                   String           @length(1,  40, 'First name is required up to 40 characters') @default('')
+  familyName                  String           @length(1,  40, 'Family name is required up to 40 characters') @default('')
+  email                       String           @unique
+  emailVerified               Boolean          @default(false)
+  image                       String?
+  createdAt                   DateTime         @default(now())
+  updatedAt                   DateTime?        @updatedAt
+  // role          String?
+  role                        Role             @default(user)
+  
+  banned                      Boolean?
+  banReason                   String?
+  banExpires                  DateTime?
+  sessions                    Session[]
+  accounts                    Account[]
+  members                     Member[]
+  teamMembers                 TeamMember[]
+  invitations                 Invitation[]
+  todoLists                   TodoList[]
+  apiKey                      Apikey?
+  glaccountCreated            GlAccount[]               @relation(name: 'glAccountCreatedBy')
+  glaccountUpdate             GlAccount[]               @relation(name: 'glAccountUpdatedBy')
+  partnerCreated              Partner[]                 @relation(name: 'partnerCreatedBy')
+  partnerUpdated               Partner[]                @relation(name: 'partnerUpdatedBy')
+  fundsCreated                Fund[]                    @relation(name:'fundCreatedBy')
+  fundsUpdated                Fund[]                    @relation(name:'fundUpdatedBy')
+  fundsManaged                Fund[]                    @relation(name: 'fundManagedBy')
+  designatedFund              DesignatedFund[]          @relation(name: 'designatedBy')
+  
+  releasedDesignatedFund      DesignatedFund[]          @relation(name: 'designationRelease')
+  fundBalanceCreated          FundBalance[]             @relation(name:'fundBalCreatedBy')
+  fundBalanceUpdated          FundBalance[]             @relation(name:'fundBalUpdatedBy')
+  fiscPeriodRuleCreated       FiscalPeriodRuleHeader[]  @relation(name:'fiscPeriodRuleCreated')
+  fiscPeriodRuleUpdated       FiscalPeriodRuleHeader[]  @relation(name:'fiscPeriodRuleUpdated')
+  fiscPeriodRuleLineCreated   FiscalPeriodRule[]        @relation(name:'fiscPeriodRuleLineCreated')
+  fiscPeriodRuleLineUpdated   FiscalPeriodRule[]        @relation(name:'fiscPeriodRuleLineUpdated')
+  coaCreated                  ChartOfAccounts[]         @relation(name:'coa_create')
+  coaUpdate                   ChartOfAccounts[]         @relation(name:'coa_update')
+  companiesCreated            Company[]                 @relation(name:'companyCreatedBy')
+  companiesUpdated            Company[]                 @relation(name:'companyUpdatedBy')
+  companyGroupsCreated        CompanyGroup[]            @relation(name: 'companyGroupCreatedBy')
+  companyGroupsUpdated        CompanyGroup[]            @relation(name: 'companyGroupUpdatedBy')
+  compPostPerCreated          CompanyPostingPeriod[]    @relation(name:'compPostPeriodCreatedBy')
+  compPostPerUpdated          CompanyPostingPeriod[]    @relation(name:'compPostPeriodUpdatedBy')
+  addressCreated              Address[]                 @relation(name: 'addressCreatedBy')
+  addressUpdated              Address[]                 @relation(name: 'addressUpdatedBy')
+  lastLoginMethod             String?
+  
+  orgsCreated                 Organization[]            @relation(name:'orgCreatedBy')
+  orgsUpdated                 Organization[]            @relation(name:'orgUpdatedBy')
+  
+  teamRoleCreated             TeamRole[]                @relation(name: 'TeamRoleCreated')
+  teamRoleUpdated             TeamRole[]                @relation(name: 'TeamRoleUpdated')
+  postPeriodCreated           PostingPeriod[]           @relation(name: 'postPeriodCreatedBy')
+  postPeriodUpdated           PostingPeriod[]           @relation(name: 'postPeriodUpdatedBy')
+  ISO3166Created              ISO3166Country[]          @relation(name:'ISO3166CountryCreatedBy')
+  ISO3166Updated              ISO3166Country[]          @relation(name:'ISO3166CountryUpdatedBy')
+                              
+  ISO4217Created              ISO4217Currency[]         @relation(name:'currCreatedBy')
+  ISO4217Updated              ISO4217Currency[]         @relation(name:'currUpdatedBy')
+  journalDocsCreated          JournalDoc[]              @relation(name: 'JournalDocCreatedBy')
+  journalDocsUpdated          JournalDoc[]              @relation(name: 'JournalDocUpdatedBy')
+  vatCodeCreated              VatCode[]                 @relation(name: 'vatCodeCreatedBy')
+  vatCodeUpdated              VatCode[]                 @relation(name: 'vatCodeUpdatedBy') 
+  // @@allow('all', auth().organizationId == organizationId)
+
+  
+  // @@allow('all', auth().orgId == organizationId)
+  @@allow('all', auth().isSiteAdmin)
+
+
+  @@map("user")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime?  @updatedAt
+@@allow('all', auth().isSiteAdmin)
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime? @default(now())
+  updatedAt  DateTime? @updatedAt
+@@allow('all', auth().isSiteAdmin)
+  @@map("verification")
+}
+
+
+
+model Organization {
+  id             String                @id @default(uuid(7))
+  name           String
+  slug           String                @unique  
+  logo           String?
+  
+  metadata       String?
+  tradingName    String                @length(1,  50, "Must be between 1 and 50 characters")
+  legalForm      OrgLegalForm          @default(SoleTrader)
+  legalName      String                @length(1,  50, "Must be between 1 and 50 characters")
+  charityNumber  String?
+  taxRef         String?
+  companyNumber  String?
+  companyName    String?
+  idType         OrgIdentificationType @default(UTR_tax_ref)
+  identification String                @length(1,  50, "Must be between 1 and 50 characters")
+  orgPlan        OrgPlanEnum           @default(Trial)
+  members        Member[]
+  postingPeriods PostingPeriod[]
+  
+  invitations    Invitation[]
+  todoLists      TodoList[]
+  funds          Fund[]                @relation(name: 'fund')
+  companies      Company[]             @relation(name: 'companyOrganisation')
+  companyGroups   CompanyGroup[]      @relation(name: 'companyGroupOrg')
+  periodRules    FiscalPeriodRuleHeader[]     @relation( 'orgPerionRuleHeader')
+  fiscRulePeriods    FiscalPeriodRule[]        @relation('orgPerionRule')
+  coaList        ChartOfAccounts[]     @relation('coaOrganisation')
+  address          Address[]            @relation(name: 'orgAddress')
+  createdAt       DateTime? @default(now())
+  updatedAt       DateTime?  @updatedAt
+  createdById     String?
+  createdBy       User? @relation ('orgCreatedBy',fields: [createdById], references: [id])
+  updateById      String?
+  updatedBy       User? @relation ('orgUpdatedBy',fields: [updateById], references: [id])
+  @@map('organization')
+  
+  // Only members of this org can read it
+  @@allow('all', auth().orgId == id)
+  @@allow('all', auth().isSiteAdmin)
+}
+
+
+
+model Team {
+  id              String       @id
+  name            String
+  organizationId  String
+  memberCount     Int          @default(0)
+  teamMembers     TeamMember[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime?     @updatedAt
+
+  @@allow('all', auth().isSiteAdmin)
+  @@allow('all', hasSome(auth().roles, ['admin', 'owner']) && auth().orgId == organizationId)
+ 
+}
+
+model TeamRole {
+  id          String @id @default(cuid())
+  description String @length(1,50, 'Description is reqired')
+  roleName    String @length(1,50, 'Role  is reqired')
+
+  createdById     String
+  createdBy       User @relation('TeamRoleCreated',fields: [createdById], references: [id])
+
+  updatedById     String? 
+  updatedBy       User ?      @relation(name:'TeamRoleUpdated', fields: [updatedById], references: [id])  
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime?     @updatedAt
+  
+  
+
+  @@allow('all', auth().isSiteAdmin)
+  @@allow('read', auth() != null)
+  
+
+  @@map('teamRole')
+}
+model Member {
+  id             String       @id @default(uuid(7))
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role           String
+  
+
+  createdAt      DateTime     @default(now())
+  
+  updatedAt       DateTime?    @updatedAt
+  @@unique([organizationId, userId])
+  @@map("member")
+  // @@allow('all', true)
+  @@allow('all', auth().isSiteAdmin)
+  @@allow('all', auth().orgId == organizationId)
+
+}
+
+model TeamMember {
+  id        String   @id
+  teamId    String
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatesAt DateTime?  @updatedAt
+
+  @@allow('all', auth().isSiteAdmin)
+}
+
+model Invitation {
+  id             String       @id
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email          String       @email
+  role           String?
+  status         String
+  expiresAt      DateTime
+  inviterId      String
+  user           User         @relation(fields: [inviterId], references: [id], onDelete: Cascade)
+
+@@allow('all', auth().isSiteAdmin)
+  @@map("invitation")
+}
+
+
+
+
+model Session {
+  id                   String   @id
+  expiresAt            DateTime
+  token                String
+  createdAt            DateTime
+  updatedAt            DateTime
+  ipAddress            String?
+  userAgent            String?
+  userId               String
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeOrganizationId String?
+  impersonatedBy       String?
+@@allow('all', auth().isSiteAdmin)
+  @@unique([token])
+  @@map("session")
+}
+
+
+
+
+
+
+model ISO3166Country {
+  id                      Int             @id @default(autoincrement())
+  name                    String
+  alpha2                  String          @unique @length(1,  2, "Code must be length 2 char")
+  alpha3                  String          @unique @length(1,  3, "ISO address code3 must be 3 char length ")
+  countryCode             String          @length(1,3, '3 digit country code')
+  iso3166                 String          @length(1,15, "ISO 1366 coa_update")
+  region                  String
+  subRegion               String
+  intermediateRegion      String
+  intermediateRegionCode  String
+  
+  addresses               Address[]
+  regions                 AddressRegion[]
+  companies               Company[]       @relation(name: 'compRegCountry')
+  createdById             String          
+  createdBy               User            @relation(name:'ISO3166CountryCreatedBy', fields:[createdById], references:[id])
+  updatedById            String?          
+  updatedBy               User?            @relation(name:'ISO3166CountryUpdatedBy', fields:[updatedById], references:[id])
+  createdAt               DateTime         @default(now())
+  updatedAt               DateTime?        @updatedAt
+
+  
+  // global data
+  
+  //@@deny('all', auth() == null)
+  @@allow('read', true)
+  @@allow('create', auth() != null)
+@@allow('all', auth().isSiteAdmin)
+}
+
+model ISO4217Currency {
+  id                    Int                 @id @default(autoincrement()) 
+  entity                String
+  currency              String
+  alphabeticCode        String
+  numericCode           Int
+  minorUnit             String 
+  withdrawalDate        String?
+  fund                  Fund[]                  @relation(name: 'fundCurr')
+  
+  fundBalance           FundBalance[]           @relation(name: 'fundBalanceCurr')
+  createdById           String
+  createdBy             User                    @relation(name:'currCreatedBy', fields:[createdById], references: [id]) 
+  updatedById           String?
+  updatedBy             User?                    @relation(name:'currUpdatedBy', fields:[updatedById], references: [id])       
+  createdAt             DateTime                @default(now())   
+  updatedAt             DateTime?               @updatedAt    
+          
+  @@allow('read', hasSome(auth().roles, ['tenantAdmin', 'owner']) )
+  
+  @@allow('all', auth().isSiteAdmin)
+}
+
+model AddressRegion {
+  regionId            Int        @id @default(autoincrement())
+  isoCountryId        Int
+  country             ISO3166Country @relation(fields: [isoCountryId], references: [id])
+  region              String
+  subRegion           String
+  intermediateRegion  String
+  regionCode          String    @length(3)
+  subRegionCode       String    @length(3)
+  @@allow('all', auth().isSiteAdmin)
+        
+}
+
+model Address {
+  id     Int        @id @default(autoincrement())
+  buildingCode  String?    @length(0,  10, 'building code can be up 10 characters')
+  room          String?    @length(0,  10, 'room can be up 10 characters')
+  careOf        String?    @length(0,  50, 'Care of be up 10 characters')
+  street2       String?    @length(0,  50, 'Street2 can be up 10 characters')
+  street3       String?    @length(0,  50, 'Street3 can be up 10 characters')
+  houseName     String?    @length(0,  50, 'House name  can be up 10 characters')
+  houseNumber   Int?
+  street        String     @length(1, 50, 'Street must be upto 50 char')
+  town          String?    @length(0,  50, 'Town can be up 10 characters')
+  county        String?    @length(0,  50, 'County can be up 10 characters')
+  postCode      String    @length(1,  10, 'Post code must be up 10 characters')
+  isoCountryId  Int
+  country       ISO3166Country @relation(fields: [isoCountryId], references: [id])
+  partner        Partner[]  @relation(name: 'partnerAddress')
+  companyRegAddr Company?   @relation('registeredOfficeAddress')
+  createdAt                 DateTime   @default(now())
+  updatedAt                 DateTime?   @updatedAt
+  createdById               String
+  createdBy                 User       @relation('addressCreatedBy',fields: [createdById], references: [id])
+  updatedById               String?
+  updatedBy                 User?   @relation('addressUpdatedBy',fields: [updatedById], references: [id])
+  organizationId  String
+  organization    Organization? @relation('orgAddress',fields: [organizationId], references: [id])
+
+  @@allow('all', hasSome(auth().roles, ['admin', 'owner']) && auth().orgId == organizationId)
+  @@allow('all', auth().isSiteAdmin)
+}
+
+
+
+
+
+model Apikey {
+  id                  String    @id
+  name                String?
+  start               String?
+  prefix              String?
+  key                 String
+  userId              String    @unique
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refillInterval      Int?
+  refillAmount        Int?
+  lastRefillAt        DateTime?
+  enabled             Boolean?  @default(true)
+  rateLimitEnabled    Boolean?  @default(true)
+  rateLimitTimeWindow Int?
+  rateLimitMax        Int?
+  requestCount        Int?
+  remaining           Int?
+  lastRequest         DateTime?
+  expiresAt           DateTime?
+  createdAt           DateTime
+  updatedAt           DateTime
+  permissions         String?
+  metadata            String?
+
+  @@map("apikey")
+  @@allow('all', auth().isSiteAdmin)
+}
+
+model GlAccount {
+  id              String        @id @default(uuid(7))
+  name            String
+  balanceSheet    Boolean
+  reportCat       String
+  createdAt                 DateTime   @default(now())
+  updatedAt                 DateTime    @updatedAt
+  createdById     String
+  createdBy       User          @relation(name:'glAccountCreatedBy',fields: [createdById], references: [id])
+  updatedById     String?
+  upDatedById     User?         @relation(name:'glAccountUpdatedBy',fields: [updatedById], references: [id])
+  
+  type            String    
+  @@delegate(type)
+  @@allow('all', auth().isSiteAdmin)
+}
+
+model GlPLAccount extends GlAccount {
+  irrecoverableVAT  VatCode[]  @relation(name:'irrecoverableAccount')
+  
+  @@allow('all', auth().isSiteAdmin)
+}
+
+model GlBSAccount extends GlAccount {
+  vatIds VatCode[]  @relation(name:'vatAccount')
+  reconcilationAccountfor ArAPPartner[]  @relation(name:'recAccount')
+  retainedEarningsAccount Boolean
+  openItem Boolean
+  @@allow('all', auth().isSiteAdmin)
+} 
+
+model Partner {
+  id          String     @id @default(uuid(7))
+  name        String     @length(1,  40, 'Partner name is requiredd')
+  personType  PersonType
+  familyName  String?
+  addressId   Int
+  searchTerm  String     @length(1,  20, 'Search term to find partners')
+  stripeId    String
+  address     Address    @relation('partnerAddress',fields: [addressId], references: [id])
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime?  @updatedAt
+  createdById String
+  createdBy   User       @relation(name:'partnerCreatedBy',fields: [createdById], references: [id])
+  updatedById String?
+  updatedBy   User?       @relation(name:'partnerUpdatedBy',fields: [updatedById], references: [id])
+  type        String     @length(1,  20, 'Type of partner')
+
+  @@allow('all', auth().isSiteAdmin)
+  @@delegate(type)
+}
+
+model ArAPPartner extends Partner {
+  reconAccountId String
+  reconAccount   GlBSAccount @relation(name:'recAccount', fields: [reconAccountId], references: [id])
+  companyId      String
+  //  company          Team   §   @relation(fields: [companyId], references: [id])
+  @@allow('all', auth().isSiteAdmin)
+}
+
+model FiscalPeriodRuleHeader {
+  id              Int                 @id @default(autoincrement())
+  title           String
+  calendarBased   Boolean             @default(false)
+  rulePeriods     FiscalPeriodRule[]  @relation()
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime?            @updatedAt
+  createdById     String    
+  createdBy       User                @relation('fiscPeriodRuleCreated',fields: [createdById], references: [id])
+  updatedById     String?
+  updatedBy       User?               @relation('fiscPeriodRuleUpdated',fields: [updatedById], references: [id])
+  organizationId  String
+  groupCompanies  CompanyGroup[]      @relation('fiscPerRuleCompGroup')
+  companies       Company[]           @relation('companyPeriodRule')
+  coa             ChartOfAccounts[]   @relation('fiscPeriodRuleHeader')
+  organization    Organization?       @relation('orgPerionRuleHeader',fields: [organizationId], references: [id])
+  deletedAt       DateTime?           @deletedAt
+  @@allow('read', auth().orgId == organizationId)
+  @@allow('all', hasSome(auth().roles, ['admin', 'owner']) && auth().orgId == organizationId)
+  @@allow('all', auth().isSiteAdmin)
+}
+
+model FiscalPeriodRule {
+  id              Int       @id @default(autoincrement())
+  
+  periodName      String
+  periodNum       Int     
+  day             Int
+  fiscPeriod      Int
+  headerId        Int
+  header          FiscalPeriodRuleHeader @relation(fields: [headerId], references: [id])
+  
+  yearShift       Boolean
+  
+  
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime?    @updatedAt
+  createdById     String    
+  createdBy       User       @relation('fiscPeriodRuleLineCreated',fields: [createdById], references: [id])
+  updatedById     String?
+  updatedBy       User?       @relation('fiscPeriodRuleLineUpdated',fields: [updatedById], references: [id])
+  deletedAt       DateTime?   @deletedAt
+  organizationId  String
+  organization    Organization? @relation('orgPerionRule',fields: [organizationId], references: [id])
+  
+  @@allow('all', hasSome(auth().roles, ['admin', 'owner']) && auth().orgId == organizationId)
+  @@allow('read', auth().orgId == organizationId)
+  @@allow('all', auth().isSiteAdmin)
+  
+  // deny anonymous users
+  //  @@deny('all', auth() == null)
+}
+
+
+
+model Parameter {
+  id    Int    @id @default(autoincrement())
+  name  String
+  value String
+
+  @@allow('create,read', true)
+  @@allow('all', auth().isSiteAdmin)
+}
+
+model ChartOfAccounts {
+  id                        Int           @id @default(autoincrement())
+  name                      String        @unique
+  companies                 Company[]     @relation(name:'chartOfAccounts')
+  organizationId             String
+  organization              Organization  @relation('coaOrganisation', fields:[organizationId], references: [id])
+  fiscalPeriodRuleId        Int
+  fiscPeriodRule            FiscalPeriodRuleHeader @relation('fiscPeriodRuleHeader', fields: [fiscalPeriodRuleId], references: [id])
+  createdAt                 DateTime   @default(now())
+  updatedAt                 DateTime?   @updatedAt
+  createdById               String
+  createdBy                 User       @relation('coa_create',fields: [createdById], references: [id])
+  updatedById               String?
+  updatedBy                 User?       @relation('coa_update',fields: [updatedById], references: [id])        
+  @@allow('all', hasSome(auth().roles, ['admin', 'owner']) && auth().orgId == organizationId)
+  @@allow('read', auth().orgId == organizationId)
+  @@allow('all', auth().isSiteAdmin)
+  @@map('Coa')
+}
+
+model CompanyGroup {
+  id                Int       @id @default(autoincrement())
+  name              String
+  fiscalPeriodRuleId        Int
+  fiscPeriodRule            FiscalPeriodRuleHeader @relation('fiscPerRuleCompGroup', fields: [fiscalPeriodRuleId], references: [id])
+  companies         Company[] @relation('companyGroup')
+  organizationId             String
+  organization              Organization            @relation('companyGroupOrg', fields:[organizationId], references: [id])
+  createdAt                 DateTime   @default(now())
+  updatedAt                 DateTime?   @updatedAt
+  createdById               String
+  createdBy                 User       @relation('companyGroupCreatedBy',fields: [createdById], references: [id])
+  updatedById               String?
+  updatedBy                 User?   @relation('companyGroupUpdatedBy',fields: [updatedById], references: [id])
+  
+  // @@allow('all',true)
+  @@allow('all', hasSome(auth().roles, ['admin', 'owner']) && auth().orgId == organizationId)
+  @@allow('read', auth().orgId == organizationId)
+  @@allow('all', auth().isSiteAdmin)
+
+}
+
+model Company {
+  id                        Int                    @id @default(autoincrement())
+  companyCode               String
+  companyName               String
+  tradingName               String
+  registeredOfficeAddressId Int?                    @unique
+  registeredAddress        Address?                @relation('registeredOfficeAddress',  fields: [registeredOfficeAddressId], references: [id])
+  vatNumber                 String?
+  
+  postPeriod                CompanyPostingPeriod []
+  fiscalPeriodRuleId        Int
+  fiscalPeriodRule          FiscalPeriodRuleHeader @relation('companyPeriodRule', fields: [fiscalPeriodRuleId], references: [id])
+  organizationId             String
+  organization              Organization            @relation('companyOrganisation', fields:[organizationId], references: [id])
+  chartOfAccountsId         Int
+  ChartOfAccounts           ChartOfAccounts       @relation('chartOfAccounts',fields: [chartOfAccountsId], references: [id])
+  companyGroupId            Int?
+  companyGroup              CompanyGroup?          @relation('companyGroup',fields: [companyGroupId], references: [id])         
+  registeredCountryId       Int
+  registeredCountry         ISO3166Country    @relation('compRegCountry', fields: [registeredCountryId], references: [id])
+  createdAt                 DateTime   @default(now())
+  updatedAt                 DateTime?   @updatedAt
+  createdById               String
+  createdBy                 User       @relation('companyCreatedBy',fields: [createdById], references: [id])
+  updatedById               String?
+  updatedBy                 User?   @relation('companyUpdatedBy',fields: [updatedById], references: [id])
+  
+  @@allow('all', hasSome(auth().roles, ['admin', 'owner']) && auth().orgId == organizationId)
+  @@allow('read', auth().orgId == organizationId)
+  @@allow('all', auth().isSiteAdmin)
+}
+
+
+
+model CompanyPostingPeriod {
+  companyId       Int
+  postingPeriodId Int
+  company         Company       @relation(fields: [companyId], references: [id])
+  postPeriod      PostingPeriod @relation(fields: [postingPeriodId], references: [id])
+  createdAt                 DateTime   @default(now())
+  updatedAt                 DateTime?   @updatedAt
+  createdById               String
+  createdBy                 User       @relation('compPostPeriodCreatedBy',fields: [createdById], references: [id])
+  updatedById     String?
+  updatedBy       User?         @relation('compPostPeriodUpdatedBy', fields:[updatedById], references:[id])
+
+  @@id([companyId,postingPeriodId ])
+  
+  @@allow('all', auth().isSiteAdmin)
+
+}
+
+model Fund {
+  id             String       @id @default(uuid(7))
+  updatedAt      DateTime     @default(now()) @updatedAt
+  createdAt      DateTime?    @updatedAt
+  fundName       String
+  donorName      String?
+  objective      String?
+  
+  organizationId String       @default('')
+  teamId         String?       @default('') 
+  organization   Organization @relation(name: 'fund',  fields: [organizationId], references: [id], onDelete: Cascade)
+  createdById       String
+  createdBy      User         @relation('fundCreatedBy',fields: [createdById], references: [id])
+  updatedById    String? 
+  updatedBy      User?        @relation('fundUpdatedBy',fields: [updatedById], references: [id])
+  
+  managedById    String
+  managedBy      User         @relation('fundManagedBy',fields: [managedById], references: [id])
+  fundType       FundType       @default(General)
+  
+  currencyCode   String   @default('') @db.Char(3)
+  currencyId      Int
+  currency       ISO4217Currency @relation(name: 'fundCurr',fields: [currencyId], references: [id])
+  type           FundCategory
+
+  @@delegate(type)
+  //restricted by organisation
+
+  // everyone in the org can read general funds
+  @@allow('read',
+  fundType == General
+  && auth().orgId == organizationId
+  && hasSome(auth().roles, ['TenantUser', 'admin', 'owner']))
+
+@@allow('read',
+  type == RestrictedFund 
+  && auth().orgId == organizationId
+  && hasSome(auth().roles, ['admin', 'owner']))
+
+@@allow('update',
+  hasSome(auth().roles, ['admin', 'owner'])
+  && auth().orgId == organizationId)
+  
+  
+}
+
+model GeneralFund extends Fund {
+
+  balance  Int      @db.Integer @default(0)
+  balances FundBalance[] @relation( name: 'genFundBal')
+  
+  
+  @@allow('read', auth().orgId == organizationId)
+  @@allow('all', hasSome(auth().roles, ['tenantAdmin', 'fundAdmin', 'owner']) && auth().orgId == organizationId)
+  @@allow('all', auth().isSiteAdmin)
+  
+
+}
+
+model RestrictedFund extends Fund {
+  projectEndDate      DateTime?
+  restrictedType      String
+  donorReviewDate     DateTime?
+  returnSurplus       Boolean?
+  reviewDate          DateTime?
+  restrictedFundType      RestrictedCategory
+
+  
+  @@validate(reviewDate != null, 'Review date is required', ['reviewDate'])
+  @@allow('all', auth().orgId == organizationId)
+  @@allow('all', auth().isSiteAdmin)
+  @@delegate(restrictedFundType)
+}
+model DesignatedFund extends RestrictedFund {
+  designatedBal   Int      @db.Integer @default(0)
+  
+  currentBal Int      @db.Integer @default(0)
+  
+  designatedDate          DateTime
+  releasedDate            DateTime?
+  designatedById          String
+  designatedMeeting       String @default('')
+  undesignateMeeting      String?
+  designationReleasedById String?
+  
+  designatedBy            User?         @relation(name: 'designatedBy', fields: [designatedById], references: [id])
+  
+  designationReleasedBy   User?         @relation(name: 'designationRelease', fields: [designationReleasedById], references: [id])
+  
+  balances                FundBalance [] @relation('designatedBal')
+  
+  @@validate(reviewDate != null, 'Review date is required', ['reviewDate'])
+  @@allow('all', auth().orgId == organizationId)
+  @@allow('all', auth().isSiteAdmin)
+}
+
+model IncomeFund extends RestrictedFund {
+  balance  Int      @db.Integer @default(0)
+  
+  balances FundBalance[] @relation('incomeFundBal')
+  @@validate(donorName != null && length(donorName) > 0, 'Donor name is required', ['donarName'])
+  // @@deny('create', donorName == null || donorName == '')
+  @@allow('all', auth().orgId == organizationId)
+  @@allow('all', auth().isSiteAdmin)
+}
+
+model EndownmentPermanent extends RestrictedFund {
+  initalCapital      Int      @db.Integer @default(0)
+  incomeEarned       Int      @db.Integer @default(0)
+  incomeBalance      Int      @db.Integer @default(0)
+  capitalBalance     Int      @db.Integer @default(0)
+  
+  permanentIncomeBalances  FundBalance[] @relation('permanentIncomeFundBal')
+  permanentCapitalBalances FundBalance[] @relation('permanentCapitalFundBal')
+  // @@validate(donorName !=null, 'Donor name is required', ['donorName'])
+  @@validate(donorName != null && length(donorName) > 0, 'Donor name is required', ['donarName'])
+  @@allow('all', auth().orgId == organizationId)
+  @@allow('all', auth().isSiteAdmin)
+}
+
+model EndownmentExpendable extends RestrictedFund {
+  initalCapital       Int      @db.Integer @default(0)
+  incomeEarned        Int      @db.Integer @default(0)
+  incomeBalance       Int      @db.Integer @default(0)
+  capitalBalance      Int      @db.Integer @default(0)
+  
+  expendableIncomeBalances  FundBalance[] @relation('expendableIncomeFundBal')
+  expendableCapitalBalances FundBalance[] @relation('expendableCapitalFundBal')
+  @@validate(donorName != null && length(donorName) > 0, 'Donor name is required', ['donarName'])
+  @@allow('all', auth().orgId == organizationId)
+  @@allow('all', auth().isSiteAdmin)
+}
+
+model FundBalance {
+  id                      String                @id @default(uuid(7))
+  fiscalPeriod            Int
+  fiscalYear              Int
+  balance                 Int      @db.Integer @default(0)
+  curcyCode String   @default('') @db.Char(3)
+  currencyId  Int
+  currency ISO4217Currency @relation(name: 'fundBalanceCurr',fields: [currencyId], references: [id])
+  generalFundId           String?
+  generalFund             GeneralFund?          @relation(name: 'genFundBal',  fields: [generalFundId], references: [id])
+
+  incomeFundId            String?
+  incomeFund              IncomeFund?           @relation(name: 'incomeFundBal',  fields: [incomeFundId], references: [id])
+  designiatedFundId       String?
+  designatedfund          DesignatedFund?       @relation(name: 'designatedBal',  fields: [designiatedFundId], references: [id])
+  expendableIncomeFundId  String?
+  expendableIncomefund    EndownmentExpendable? @relation(name: 'expendableIncomeFundBal',  fields: [expendableIncomeFundId], references: [id])
+  expendableCapitalFundId String?
+  expendableCapitalfund   EndownmentExpendable? @relation(name: 'expendableCapitalFundBal',  fields: [expendableCapitalFundId], references: [id])
+  permanentIncomeFundId   String?
+  permanentIncomefund     EndownmentPermanent?  @relation(name: 'permanentIncomeFundBal',  fields: [permanentIncomeFundId], references: [id])
+  permanentCapitalFundId  String?
+  permanentCapitalfund    EndownmentPermanent?  @relation(name: 'permanentCapitalFundBal',  fields: [permanentCapitalFundId], references: [id])
+  updatedAt               DateTime?             @updatedAt
+  createdAt               DateTime              @default(now())
+  createdById             String                
+  createdBy               User                  @relation(name:'fundBalCreatedBy', fields:[createdById], references:[id])
+  updatedById             String? 
+  updatedBy               User?                 @relation(name:'fundBalUpdatedBy', fields:[updatedById], references:[id])
+
+  @@allow('all', auth().isSiteAdmin)
+}
+
+model JournalDoc {
+  id           String   @id @default(uuid(7))
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  ref          String
+  year         Int
+  fiscalPeriod Int
+  headerText   String
+  createdById             String                
+  createdBy               User                  @relation(name:'JournalDocCreatedBy', fields:[createdById], references:[id])
+  updatedById             String? 
+  updatedBy               User?                 @relation(name:'JournalDocUpdatedBy', fields:[updatedById], references:[id])
+  @@allow('create', hasSome(auth().roles, ['receivablePoster', 'payablePoster', 'glPoster']))
+  @@allow('update', hasSome(auth().roles, ['receivablePoster', 'payablePoster', 'glPoster']))
+  @@allow('all', auth().isSiteAdmin)
+  
+  
+}
+
+model VatCode {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  code        String   @length(1,  10, 'Vat code must be up to 10 characters')
+  description String   @length(1,  50, 'Description must be up to 50 characters')
+  rate        Float
+  vatAccountId String  
+  vatAccount  GlBSAccount @relation(name:'vatAccount', fields: [vatAccountId], references: [id])
+  irrecoverable Boolean
+  singleIrrecoverableAccount Boolean
+  irrecoverableAccountId String?     
+  irrecoverableAccount GlPLAccount? @relation(name:'irrecoverableAccount', fields: [irrecoverableAccountId], references: [id])
+  irrecoverableRate Float?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime? @updatedAt
+  createdById String
+  createdBy   User     @relation(name:'vatCodeCreatedBy', fields:[createdById], references:[id])
+  updatedById String?
+  updatedBy   User?    @relation(name:'vatCodeUpdatedBy', fields:[updatedById], references:[id])
+  
+  @@unique([code,irrecoverableAccountId])
+  @@allow('all', auth().isSiteAdmin)
+}

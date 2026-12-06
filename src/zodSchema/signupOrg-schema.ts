@@ -1,4 +1,3 @@
-import { TruckElectricIcon } from 'lucide-react';
 import { z } from 'zod';
 
 const adminAccount = async (email: string): Promise<boolean> => {
@@ -17,7 +16,7 @@ export const orgInputSchema = z.object({
     .string()
     .min(1, 'Indentification must be provided')
     .max(30, 'Maximum length is 30 characters'),
-  accountType: z.number(),
+  accountType: z.number().optional(),
   taxRef: z.string().optional(),
   companyNumber: z.string().optional(),
   charityNumber: z.string().optional(),

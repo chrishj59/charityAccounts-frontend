@@ -10,5 +10,12 @@ export type ISO3166CountryUI = {
   intermediateRegion: string;
   intermediateRegionCode: string;
 
-  userId: string;
+  createdById: string;
+  updatedById?: string | undefined;
+};
+
+export type ISO3166CountrySelectOption = {
+  id: number;
+  value: string;
+  name: string;
 };

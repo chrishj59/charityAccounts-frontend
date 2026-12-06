@@ -1,58 +1,51 @@
-import type { SelectItem } from 'primereact/selectitem';
+// import type { SelectItem } from 'primereact/selectitem';
 
 export enum saluationEnum {
-  'Mr',
-  'Mrs',
-  'Miss',
-  'Dr',
-  'Professor',
+  Mr = 'Mr',
+  Mrs = 'Mrs',
+  Miss = 'Miss',
+  Dr = 'Dr',
+  Professor = 'Professor',
 }
 
 export enum organisationCategoryEnum {
-  'Company',
-  'Partnership',
-  'Person',
+  Company = 'Company',
+  Partnership = 'Partnership',
 }
 
+export enum FundTypeEnum {
+  General = 'Unrestricted Fund',
+  Designated = 'Designated Fund',
+  Income = 'Income Fund',
+  Expendable = 'Expendable Fund',
+  Permanent = 'Permanent Fund',
+}
 export enum organisationTypeEnum {
-  'Company',
-  'Charity',
-  'Tax',
-  'TradingName',
+  Company,
+  Charity,
+  Tax,
+  TradingName,
 }
 
 export enum organisationIdTypeEnum {
-  'CompanyNum',
-  'CharityNum',
-  'TaxId',
-  'TradingName',
+  CompanyNum = 'CompanyNum',
+  CharityNum = 'CharityNum',
+  TaxId = 'TaxId',
+  TradingName = 'TradingName',
 }
 
 export enum OrgLegalFormEnum {
-  'SoleTrader',
-  'Company',
-  'Partnership',
+  SoleTrader = 'SoleTrader',
+  Company = 'Company',
 }
 export enum OrgIdentificationType {
-  'UTR_tax_ref',
-  'Company_Number',
-  'Charity_number',
+  UTR_tax_ref = 'UTR_tax_ref',
+  Company_Number = 'Company_Number',
+  Charity_number = 'Charity_number',
 }
 export enum OrgPlanType {
-  'Trial',
-  'Free',
-  'Standard',
-  'Premium',
+  Trial = 'Trial',
+  Free = 'Free',
+  Standard = 'Standard',
+  Premium = 'Premium',
 }
-
-export const ORG_LEGAL_FORM_OPTIONS: SelectItem[] = [
-  { label: 'Sole Trader', value: 'SoleTrader' },
-  { label: 'Company', value: 'Company' },
-  { label: 'Partnership', value: 'Partnership' },
-];
-
-export const ID_TYPE_FORM_OPTIONS: SelectItem[] = [
-  { label: 'UTR Tax number', value: 'UTR_tax_ref' },
-  { label: 'Company Number', value: 'Company_Number' },
-  { label: 'Charity number', value: 'Charity_number' },
-];

@@ -11,11 +11,26 @@ import { createAuthClient } from 'better-auth/react';
 import { customSessionClient } from 'better-auth/client/plugins';
 import type { auth } from './auth';
 import { toast } from 'sonner';
+import {
+  ac,
+  tenantAdmin,
+  fundManager,
+  glPoster,
+  owner,
+} from '../actions/auth/permissions';
 
 export const client = createAuthClient({
   plugins: [
     customSessionClient<typeof auth>(),
     organizationClient({
+      ac,
+      roles: {
+        owner,
+        tenantAdmin,
+        fundManager,
+        glPoster,
+      },
+
       schema: inferOrgAdditionalFields<typeof auth>(),
       teams: {
         enabled: true,

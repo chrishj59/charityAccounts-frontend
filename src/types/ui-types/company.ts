@@ -2,7 +2,7 @@ import {
   organisationCategoryEnum,
   organisationIdTypeEnum,
 } from '~/src/app/constants/constants';
-import { OrgIdentificationType, OrgLegalForm } from '~/zenstack/models';
+import { OrgIdentificationType, OrgLegalForm } from '~/src/zenstack/models';
 
 export type CompanyUI = {
   // id: number;

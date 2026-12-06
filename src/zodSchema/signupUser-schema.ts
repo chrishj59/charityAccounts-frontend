@@ -2,9 +2,9 @@ import { email, z } from 'zod';
 
 import { addressSchema } from './address-schema';
 import { passwordSchema } from './password';
-import { client } from '../lib/auth-client';
+import { client } from '~/src/lib/auth-client';
 import { easeIn } from 'framer-motion';
-import { userEmailExist } from '../actions/auth/signup-organisation';
+import { userEmailExist } from '~/src/lib/helper/signupUserOrgHelper';
 const passwordMismatchErrorMessage =
   'Password and confirmed passwords must be identical.';
 
@@ -29,6 +29,7 @@ export const userInputSchema = z
   })
   .superRefine(async ({ email }, ctx) => {
     const emailEnique = await uniqueEmail(email);
+    console.log(`emailEnique ${emailEnique}`);
     if (!emailEnique) {
       ctx.addIssue({
         code: 'custom',

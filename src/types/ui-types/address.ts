@@ -11,7 +11,7 @@ export type AddressUI = {
   town?: string;
   county?: string;
   postCode: string;
-  isoCountryId?: number;
+  isoCountryCode: string;
 
   partnerId?: string;
 

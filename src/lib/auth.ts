@@ -1,17 +1,17 @@
-import { betterAuth } from 'better-auth';
+import { betterAuth, BetterAuthOptions } from 'better-auth';
 import { customSession } from 'better-auth/plugins';
 
 import { nextCookies } from 'better-auth/next-js';
 import {
-  admin,
+  admin as adminPlugin,
   bearer,
   organization,
   lastLoginMethod,
 } from 'better-auth/plugins';
-import { authDb, allDb, db } from './db';
+import { allDb, asPlainClient } from '~/src/lib/db';
 import { reactInvitationEmail } from './email/invitation';
 
-import { ses } from './email/aws-ses';
+// import { ses } from './email/aws-ses';
 
 import { reactResetPasswordEmail } from './email/reset-password';
 import { zenstackAdapter } from '@zenstackhq/better-auth';
@@ -25,12 +25,20 @@ import { resend } from './email/resend';
 import { TruckElectric } from 'lucide-react';
 import { label } from 'framer-motion/client';
 import { ORMError } from '@zenstackhq/orm';
+import {
+  ac,
+  owner,
+  tenantAdmin,
+  fundManager,
+  glPoster,
+} from '../actions/auth/permissions';
+import { SITE_ADMIN_ROLES } from './auth-roles';
 
 const from = process.env.BETTER_AUTH_EMAIL || 'delivered@resend.dev';
 const to = process.env.TEST_EMAIL || '';
 
 const getOrgId = async (userId: string) => {
-  const orgId = await db.member.findFirst({
+  const orgId = await allDb.member.findFirst({
     select: { organizationId: true },
     where: { userId: userId },
   });
@@ -39,7 +47,7 @@ const getOrgId = async (userId: string) => {
 };
 
 const getOrganizationRole = async (userId: string) => {
-  const members = await db.member.findMany();
+  const members = await allDb.member.findMany();
   let organizationRole = '';
   if (members) {
     const currMember = members.find((m) => m.userId === userId);
@@ -49,37 +57,11 @@ const getOrganizationRole = async (userId: string) => {
   }
 };
 
-const getDisplayName = async (userId: string) => {
-  try {
-    const displayName = await db.user.findFirst({
-      select: { displayName: true },
-      where: { id: userId },
-    });
-    return displayName;
-  } catch (err) {
-    if (err instanceof ORMError) {
-      console.error(
-        `Permission Error ${JSON.stringify(err.rejectedByPolicyReason)}`,
-      );
-      console.error(
-        `sql ${JSON.stringify(err.sql)} params ${JSON.stringify(err.sqlParams)}`,
-      );
-    }
-  }
-};
-export const auth = betterAuth({
+const options = {
   appName: 'Rationes-Charitatis',
-  database: zenstackAdapter(db, {
-    provider: 'postgresql',
-  }),
+  database: zenstackAdapter(asPlainClient(allDb), { provider: 'postgresql' }),
   user: {
     additionalFields: {
-      role: {
-        type: 'string',
-        required: false,
-        defaultValue: 'user',
-        input: false, // don't allow user to set role
-      },
       displayName: {
         type: 'string',
         required: true,
@@ -100,34 +82,18 @@ export const auth = betterAuth({
       },
     },
   },
-
   emailVerification: {
-    //   async sendVerificationEmail({ user, url }) {
-    //     console.log(
-    //       `About to send aws verification email to ${user.email} at url ${url}`,
-    //     );
-    //     const resp = await awsVerificationEmail(user.name, user.email, url);
-    //     console.log(`AWS  resp ${JSON.stringify(resp)}`);
-    //     // const res = await resend.emails.send({
-    //     //   from,
-    //     //   to: to || user.email,
-    //     //   subject: 'Verify your email address',
-    //     //   html: `<a href="${url}">Verify your email address</a>`,
-    //     // });
-    //     // console.log(res, user.email);
-    //   },
-    //   sendOnSignUp: true,
-    async sendVerificationEmail({ user, url }) {
-      console.log('Sending verification email to', user.email);
-      const res = await resend.emails.send({
-        from,
-        to: to || user.email,
-        subject: 'Verify your email address',
-        html: `<a href="${url}">Verify your email address</a>`,
-      });
-      console.log(res, user.email);
-    },
-    sendOnSignUp: true,
+    // async sendVerificationEmail({ user, url }) {
+    //   console.log('Sending verification email to', user.email);
+    //   const res = await resend.emails.send({
+    //     from,
+    //     to: to || user.email,
+    //     subject: 'Verify your email address',
+    //     html: `<a href="${url}">Verify your email address</a>`,
+    //   });
+    //   console.log(res, user.email);
+    // },
+    // sendOnSignUp: true,
   },
   emailAndPassword: {
     enabled: true,
@@ -143,20 +109,19 @@ export const auth = betterAuth({
       });
     },
   },
-
   plugins: [
     organization({
+      ac,
+      roles: { owner, tenantAdmin, fundManager, glPoster },
+      teams: {
+        enabled: true,
+        maximumTeams: 1000, // Optional: limit teams per organization
+        allowRemovingAllTeams: true, // Optional: prevent removing the last team
+      },
       schema: {
         organization: {
           // name: 'Trading name',
-          customRoles: [
-            { role: 'orgAdmin', label: 'Organisation Admin' },
-            { role: 'fundAdmin', label: 'Fund Administrator' },
-            { role: 'auditor', label: 'Auditor' },
-            { role: 'salesSuper', label: 'Sales Supervisor' },
-            { role: 'salesInvoice', label: 'Sales invoice' },
-            { role: 'salesCash', label: 'Sales cash' },
-          ],
+
           additionalFields: {
             tradingName: {
               type: 'string',
@@ -213,7 +178,7 @@ export const auth = betterAuth({
               input: false,
               required: false,
             },
-            accountType: {
+            orgPlan: {
               type: 'string',
               input: true,
               required: false,
@@ -221,6 +186,7 @@ export const auth = betterAuth({
           },
         },
       },
+
       async sendInvitationEmail() {
         // const res = await resend.emails.send({
         //   from,
@@ -242,41 +208,63 @@ export const auth = betterAuth({
         // });
         // console.log(res, data.email);
       },
-      teams: {
-        modelName: 'Fund',
-        enabled: true,
-        allowRemovingAllTeams: true,
-        additionalFields: {
-          isRestricted: {
-            type: 'boolean',
-            input: true,
-            required: true,
-          },
-          fundCategory: {
-            type: 'string',
-            input: true,
-            required: true,
-          },
-          fundSource: {
-            type: 'string',
-            input: true,
-            required: false,
-          },
+      // teams: {
+      //   modelName: 'Fund',
+      //   enabled: true,
+      //   defaultTeam: { enabled: false },
+      //   allowRemovingAllTeams: true,
+      //   additionalFields: {
+      //     isRestricted: {
+      //       type: 'boolean',
+      //       input: true,
+      //       required: true,
+      //     },
+      //     fundCategory: {
+      //       type: 'string',
+      //       input: true,
+      //       required: true,
+      //     },
+      //     fundSource: {
+      //       type: 'string',
+      //       input: true,
+      //       required: false,
+      //     },
+      //   },
+      // },
+
+      organizationLimit: 1,
+    }),
+    lastLoginMethod({ storeInDatabase: true }),
+    bearer(),
+    adminPlugin({ adminRoles: SITE_ADMIN_ROLES }),
+    nextCookies(),
+  ],
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (session) => {
+          const member = await allDb.member.findFirst({
+            select: { organizationId: true },
+            where: { userId: session.userId },
+          });
+          return {
+            data: { ...session, activeOrganizationId: member?.organizationId },
+          };
         },
       },
-      // organizationLimit: 1,
-    }),
-    lastLoginMethod({
-      storeInDatabase: true,
-    }),
+    },
+  },
+} satisfies BetterAuthOptions;
+export const auth = betterAuth({
+  ...options,
+  plugins: [
+    ...options.plugins,
     customSession(async ({ user, session }) => {
       const roles = await getOrganizationRole(user.id);
       const organizationId = await getOrgId(user.id);
-
+      console.log(`Custom session organizationId ${organizationId}`);
       return {
-        user: {
-          ...user,
-        },
+        user,
         session: {
           ...session,
           organizationId,
@@ -284,28 +272,6 @@ export const auth = betterAuth({
           activeOrganizationId: organizationId,
         },
       };
-    }),
-    bearer(),
-    admin(),
-    nextCookies(),
+    }, options),
   ],
-  // databaseHooks: {
-  //   session: {
-  //     create: {
-  //       before: async (session) => {
-  //         //User assigned to only 1 organisation
-  //         const orgId = await getOrgId(session.userId);
-  //         const organizationRole = await getOrganizationRole(session.userId);
-  //         return {
-  //           data: {
-  //             ...session,
-  //             // organizationId: orgId,
-  //             // organizationRole,
-  //             activeOrganizationId: orgId,
-  //           },
-  //         };
-  //       },
-  //     },
-  //   },
-  // },
 });

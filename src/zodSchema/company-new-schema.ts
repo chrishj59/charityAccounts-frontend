@@ -3,7 +3,7 @@ import z from 'zod';
 import { organisationCategoryEnum } from '../app/constants/constants';
 // names 'UTR Tax Reference', 'Company Number', 'Charity Number'
 const idType = ['1', '2', '3'] as const;
-import { OrgIdentificationType, OrgLegalForm } from '~/zenstack/models';
+import { OrgIdentificationType, OrgLegalForm } from '~/src/zenstack/models';
 
 // names Trial Free Standard Premium
 const accountType = ['1', '2', '3', '4'] as const;

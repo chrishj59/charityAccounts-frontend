@@ -11,7 +11,7 @@ export const fundEditSchema = z
     objective: z.string().optional(),
     reviewDate: z.date().optional(),
     projectEndDate: z.date().optional(),
-    nextDonarReviewDate: z.date().optional(),
+    donorReviewDate: z.date().optional(),
     returnSurplus: z.boolean().default(false).optional(),
     designatedDate: z.date().optional(),
     designatedById: z.string().optional(),

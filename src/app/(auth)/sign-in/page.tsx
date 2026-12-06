@@ -1,13 +1,5 @@
-import SignInSignUp from '~/src/components/client/auth/signinSignup';
+import SignInCharitas from '~/src/components/client/auth/signin';
 
-export default function Page() {
-  return (
-    <>
-      <div className='w-screen'>
-        <div className='flex place-content-center'>
-          <SignInSignUp />
-        </div>
-      </div>
-    </>
-  );
+export default function SignInPage() {
+  return <SignInCharitas />;
 }

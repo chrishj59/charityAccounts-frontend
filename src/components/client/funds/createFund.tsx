@@ -1,616 +1,1475 @@
 'use client';
-
-import { Card } from 'primereact/card';
-import { Toast, ToastMessage } from 'primereact/toast';
-
-import { useEffect, useRef, useState } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { format } from 'date-fns';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
-  FundNewFormValues,
-  fundNewSchema,
-} from '~/src/zodSchema/fund-new-schema';
-import { classNames } from 'primereact/utils';
-import { InputText } from 'primereact/inputtext';
-import { Dropdown } from 'primereact/dropdown';
-import { Button } from 'primereact/button';
-import { InputTextarea } from 'primereact/inputtextarea';
-import { Calendar } from 'primereact/calendar';
-import { FormEvent } from 'primereact/ts-helpers';
-import { FloatLabel } from 'primereact/floatlabel';
-import { fundAddAction } from '~/src/actions/company/fund/masterdata';
-import { TabPanel, TabView, TabViewTabChangeEvent } from 'primereact/tabview';
-import { InputSwitch } from 'primereact/inputswitch';
-import { statusEnum } from '~/src/types/helper';
+  Controller,
+  FieldError,
+  useForm,
+  useWatch,
+  type Resolver,
+} from 'react-hook-form';
+import {
+  Stepper,
+  StepperPanelInstance,
+  StepperRootInstance,
+} from '@primereact/ui/stepper';
+import { useClientQueries } from '@zenstackhq/tanstack-query/react';
+import { schema as zenstackSchema } from '~/src/zenstack/schema';
+import { toast } from '@primereact/ui/toaster';
+import { AppToaster } from '../utilities/AppToaster';
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { useMediaQuery } from '~/src/lib/hooks/useMediaQuery';
 
-import { useRouter } from 'next/navigation';
+import {
+  DatePicker,
+  type DatePickerRootProps,
+  type DatePickerRootValueChangeEvent,
+} from '@primereact/ui/datepicker';
+
+import { ToggleSwitchRootChangeEvent } from '@primereact/ui/toggleswitch';
+import { ToggleSwitch } from '@primereact/ui/toggleswitch';
+import {
+  Accordion,
+  type AccordionRootValueChangeEvent,
+} from '@primereact/ui/accordion';
+import { RadioButton } from '@primereact/ui/radiobutton';
+import {
+  RadioButtonGroup,
+  type RadioButtonGroupValueChangeEvent,
+} from '@primereact/ui/radiobuttongroup';
+
+import { IftaLabel } from '@primereact/ui/iftalabel';
+import { InputText } from '@primereact/ui/inputtext';
+import { Label } from '@primereact/ui/label';
+import { Select, SelectValueChangeEvent } from '@primereact/ui/select';
+import { FloatLabel } from '@primereact/ui/floatlabel';
+import { Textarea } from '@primereact/ui/textarea';
+import { fundTypeList } from '~/src/constants/fundTypeList';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import CloseIcon from '@mui/icons-material/Close';
+import ChevronLeftOutlinedIcon from '@mui/icons-material/ChevronLeftOutlined';
+import ChevronRightOutlinedIcon from '@mui/icons-material/ChevronRightOutlined';
+import SaveOutlinedIcon from '@mui/icons-material/SaveOutlined';
+import { UserNameUI } from '~/src/types/ui-types/user';
+import { Button } from '@primereact/ui/button';
+import { useSetPageTitle } from '~/src/lib/helper/useSetPageTitle';
+import ArrowForwardOutlinedIcon from '@mui/icons-material/ArrowForwardOutlined';
+import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
+
+// import {
+//   buildFundSchema,
+//   StepKey,
+//   stepsForFundType,
+//   stepValidators,
+// } from '~/src/zodSchema/fundNew/fundNew.schema';
+import {
+  fundDesignatedNewIF,
+  fundExpendableNewIF,
+  fundIncomeNewIF,
+  fundPermanentNewIF,
+  generalFundNewIF,
+} from '~/src/dto/fundNew.dto';
+import { currSelectDto } from '~/src/dto/currency.dto';
+
+import { logError } from '~/src/lib/helper/logError';
+import {
+  buildFundSchema,
+  fundNewDefaults,
+  stepFundNewFields,
+  stepsForFundType,
+  stepValidators,
+  type fundNewFullValues,
+  type StepKey,
+} from '~/src/zodSchema/fundNew/fundNew.rules';
 
 interface props {
   userId: string;
   orgId: string;
+  tomorrow: Date;
+  currencies: currSelectDto[];
+  userNames: UserNameUI[];
 }
-export default function CreateFund({ userId, orgId }: props) {
-  const toast = useRef<Toast>(null);
-  const router = useRouter();
-  const [loading, setLoading] = useState<boolean>(false);
-  const [canSave, setCanSave] = useState<boolean>(false);
-  const [fundTypeSelected, setFundTypeSelected] = useState<string>('General');
-  const [objective, setObjective] = useState<string>('');
-  const [reviewDate, setReviewDate] = useState<Date>(new Date());
-  const [projectEndDate, setProjectEndDate] = useState<Date>(new Date());
-  const [nextDonarReviewDate, setNextDonarReviewDate] = useState<Date>(
-    new Date(),
+
+type StepDef = {
+  value: string;
+  title: string;
+  content: (instance: StepperPanelInstance) => React.ReactNode;
+};
+
+export default function CreateFundUI({
+  userId,
+  orgId,
+  tomorrow,
+  userNames,
+  currencies,
+}: props) {
+  useSetPageTitle('Create Fund');
+  const TOAST_GROUP = 'new_fund';
+  const client = useClientQueries(zenstackSchema);
+
+  const isNarrow = useMediaQuery('(max-width: 956px)');
+  const [activeStep, setActiveStep] = useState<StepKey>('1');
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const fieldWrapperClass = 'flex flex-col md:gap-2 min-w-0 max-w-[55ch]';
+  const fieldWrapperClassSpan2 =
+    'flex flex-col md:col-span-2 md:col-6 md:gap-2 min-w-0 max-w-[55ch]';
+  const [selectedAccordian, setSelectedAccordian] = useState<string>('1');
+  const activeStepRef = useRef(activeStep);
+
+  activeStepRef.current = activeStep;
+  const resolver = useMemo<Resolver<fundNewFullValues>>(
+    () => (values, context, options) => {
+      const step = activeStepRef.current as StepKey;
+      const schema =
+        step === '4' ? buildFundSchema(values.fundType) : stepValidators[step];
+      return zodResolver(schema as any)(values, context, options) as any;
+    },
+    [],
   );
-  const [designatedDate, setDesignatedDate] = useState<Date>(new Date());
-  const [returnSurplus, setReturnSurplus] = useState<boolean>(false);
-  const fundDefaultValues = {
-    name: '',
-    donar: '',
-    returnSurplus: false,
-    designatedMeeting: '',
-    objective: '',
-    fundType: 'General',
-  };
-  const [activeTab, setActiveTab] = useState<number>(0);
 
+  const fmtDate = (d?: Date | null) => (d ? format(d, 'dd/MM/yyyy') : '');
   const {
-    reset,
-    setValue,
-    getValues,
-    trigger,
-    handleSubmit,
-
-    formState: { errors },
     control,
-  } = useForm<FundNewFormValues>({
-    resolver: zodResolver(fundNewSchema), // Integrate Zod for schema-based validation
-    defaultValues: fundDefaultValues,
-    mode: 'onChange',
+    handleSubmit,
+    trigger,
+    setValue,
+    reset,
+    getValues,
+    clearErrors,
+    setError,
+    formState: { errors },
+  } = useForm<fundNewFullValues>({
+    resolver,
+    defaultValues: fundNewDefaults(),
+    mode: 'onSubmit',
     reValidateMode: 'onChange',
   });
-  const currDate = new Date();
-  const showToast = (
-    severity: ToastMessage['severity'],
-    summary: string,
-    detail: string,
-    sticky: boolean,
-    life: number,
-  ) => {
-    toast.current?.show({ severity, summary, detail, sticky });
+
+  const resetWizard = () => {
+    reset(fundNewDefaults());
+    setActiveStep('1');
   };
-
-  useEffect(() => {
-    // Optionally log the error to an error reporting service
-    setValue('fundType', 'General');
-    setValue('reviewDate', new Date());
-    setValue('projectEndDate', new Date());
-    setValue('nextDonarReviewDate', new Date());
-    setValue('returnSurplus', false);
-    setValue('designatedDate', new Date());
-    setValue('designatedMeeting', '');
-  }, []);
-
-  const fundTypes = [
+  const steps: StepDef[] = [
     {
-      id: 'General',
-      name: 'General Fund',
-      description: 'General Fund - unrestricted',
+      value: '1',
+      title: 'General',
+      content: (instance) => renderGeneralFundContent(instance.stepper),
     },
     {
-      id: 'Designated',
-      name: 'Designated',
-      description: 'Restricted - Designated Fund ',
-    },
-    { id: 'Income', name: 'Income', description: 'Restricted - Income' },
-    {
-      id: 'Expendable',
-      name: 'Expendable',
-      description: 'Restricted - Expendable Endownment',
+      value: '2',
+      title: 'Restricted',
+      content: (instance) => renderRestrictedFundContent(instance.stepper),
     },
     {
-      id: 'Permanent',
-      name: 'Permanent',
-      description: 'Restricted - Permanent Endownment',
+      value: '3',
+      title: 'Destignated',
+      content: (instance) => renderDestignatedFundContent(instance.stepper),
+    },
+    {
+      value: '4',
+      title: 'Review',
+      content: (instance) => renderFundReviewContent(instance.stepper),
     },
   ];
 
-  const handleFundTypeChange = (e: { value: string }) => {
-    const val = e.value;
+  const fundType = useWatch({ control, name: 'fundType' });
+  const v = useWatch({ control });
+  const renderReadOnly = (id: string, label: string, value?: string | null) => (
+    <IftaLabel className='w-full'>
+      <InputText
+        id={id}
+        value={value ?? ''}
+        pt-root-disabled
+        pt-root-aria-disabled
+        className='w-full'
+      />
+      <Label htmlFor={id}>{label}</Label>
+    </IftaLabel>
+  );
 
-    setValue('fundType', val);
-    setFundTypeSelected(val);
+  const visible = useMemo(() => stepsForFundType(fundType), [fundType]);
+  const visibleSteps = steps.filter((s) =>
+    visible.includes(s.value as StepKey),
+  );
+
+  const go = (dir: 1 | -1) => {
+    const next = visible[visible.indexOf(activeStep) + dir];
+    if (next) setActiveStep(next);
   };
 
-  const getFormErrorMessage = (name: string) => {
+  const errorMsgClass = 'w-full min-w-0 max-w-[55ch] wrap-break-word block';
+
+  const getFormErrorMessage = (error: FieldError | undefined) => {
+    if (!error?.message) return null;
+
     return (
-      errors[name as keyof FundNewFormValues] && (
-        <small className='p-error'>
-          {errors[name as keyof FundNewFormValues]?.message}
-        </small>
-      )
+      <small className='p-error w-full min-w-0 max-w-[55ch] wrap-break-word'>
+        {error.message}
+      </small>
     );
   };
 
-  const onFundReset = () => {
-    reset({
-      name: '',
-      donar: '',
-      objective: '',
-      returnSurplus: false,
-      designatedMeeting: '',
-      fundType: 'General',
-    });
+  const createGeneral = client.generalFund.useCreate();
+  const createDesignated = client.designatedFund.useCreate();
+  const createIncome = client.incomeFund.useCreate();
+  const createPermanent = client.endownmentPermanent.useCreate();
+  const createExpendable = client.endownmentExpendable.useCreate();
+
+  const handleNext = async () => {
+    if (await trigger(stepFundNewFields[activeStep])) go(1);
   };
 
-  // const onObjectiveChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-  //   const objective = (e.target && e.target.value) || '';
+  const handleBack = () => go(-1);
 
-  //   setValue('objective', objective);
-  // };
+  const onFinalSubmit = async (fundData: fundNewFullValues): Promise<void> => {
+    const formEntries = getValues();
 
-  const onReviewDateChange = (e: Date) => {
-    const value = e;
+    setIsLoading(true);
 
-    (setReviewDate(value), setValue('reviewDate', value));
-  };
+    const gbCurr = currencies[0];
+    switch (fundData.fundType) {
+      case 'General':
+        try {
+          const payload: generalFundNewIF = {
+            fundName: formEntries.fundName,
+            organizationId: orgId,
+            createdById: userId,
+            managedById: userId,
+            currencyCode: gbCurr.alphabeticCode,
+            currencyId: gbCurr.id,
+          };
+          const created = await createGeneral.mutateAsync({ data: payload });
 
-  const onProjectEndDate = (e: Date) => {
-    const value = e;
-    setProjectEndDate(value);
-    setValue('projectEndDate', value);
-  };
-
-  const onNextDonarReviewDate = (e: Date) => {
-    const value = e;
-    setNextDonarReviewDate(value);
-    setValue('nextDonarReviewDate', value);
-  };
-
-  const onReturnSurplus = (e: boolean) => {
-    setReturnSurplus(e);
-    setValue('returnSurplus', e);
-  };
-
-  const onDesignatedDate = (e: Date) => {
-    setDesignatedDate(e);
-    setValue('designatedDate', e);
-  };
-
-  const handleObjectiveChange = async (e: string) => {
-    setValue('objective', e);
-
-    const valid = await trigger(['name', 'fundType', 'objective']);
-    if (valid) {
-      setCanSave(true);
-    }
-  };
-  const onTabChange = async (e: TabViewTabChangeEvent) => {
-    if (activeTab === 0) {
-      // leaving basic info tab check fields are populated
-      const valid = await trigger(['name']);
-
-      if (!valid) {
-        return;
-      }
-      const fundType = getValues('fundType');
-
-      if (
-        fundType === 'Income' ||
-        fundType === 'Expendable' ||
-        fundType === 'Permanent'
-      ) {
-        const donarValid = await trigger('donar');
-
-        if (!donarValid) {
-          return;
+          toast.success({
+            title: 'General Fund Created',
+            description: `Fund name ${created.fundName} `,
+            group: TOAST_GROUP,
+          });
+          resetWizard();
+        } catch (err) {
+          logError('Error creating General Fund:', err);
+          const message = err instanceof Error ? err.message : 'Unknown error';
+          toast.error({
+            title: 'Could not save Genearal Fund',
+            description: message,
+            group: TOAST_GROUP,
+          });
+        } finally {
+          setIsLoading(false);
         }
-      }
+        break;
+      case 'Designated':
+        try {
+          const payload = {
+            fundName: formEntries.fundName,
+            organizationId: orgId,
+            createdById: userId,
+            managedById: userId,
+            currencyCode: gbCurr.alphabeticCode,
+            currencyId: gbCurr.id,
+            reviewDate: formEntries.reviewDate,
+            designatedDate: formEntries.designatedDate
+              ? formEntries.designatedDate
+              : new Date(),
+            projectEndDate: formEntries.projectEndDate,
+            // donorReviewDate: formEntries.donorReviewDate,
+            returnSurplus: formEntries.returnSurplus,
+            designatedById: formEntries.designatedById,
+            designatedMeeting: formEntries.designatedMeeting,
+            restrictedType: formEntries.fundType,
+          };
+          const created = await createDesignated.mutateAsync({ data: payload });
 
-      if (fundType !== 'General') {
-        const objectiveValid = await trigger('objective');
-        if (!objectiveValid) {
-          setActiveTab(0);
-          return;
+          toast.success({
+            title: 'Created Designated Fund ',
+            description: `Fund Name: ${created.fundName} `,
+            group: TOAST_GROUP,
+          });
+          resetWizard();
+        } catch (err) {
+          logError('Error creating Designated Fund:', err);
+          const info = (err as any)?.info;
+          const detail = info?.error?.message ?? info?.message;
+          console.error(
+            'create failed',
+            (err as any)?.status,
+            JSON.stringify(info, null, 2),
+          );
+
+          const message = err instanceof Error ? err.message : 'Unknown error';
+          toast.error({
+            title: 'Could not save designated fund',
+            description: message,
+            group: TOAST_GROUP,
+          });
+        } finally {
+          setIsLoading(false);
         }
-      }
-      setActiveTab(e.index);
-      return;
-    }
-    if (activeTab === 1) {
-      setActiveTab(e.index);
-      return;
-    }
-    if (activeTab === 2) {
-      const valid = await trigger(['designatedMeeting']);
+        break;
+      case 'Income':
+        try {
+          const payload = {
+            fundName: formEntries.fundName,
+            organizationId: orgId,
+            createdById: userId,
+            managedById: userId,
+            reviewDate: formEntries.reviewDate
+              ? formEntries.reviewDate
+              : new Date(),
+            currencyCode: gbCurr.alphabeticCode,
+            currencyId: gbCurr.id,
+            projectEndDate: formEntries.projectEndDate,
+            donorName: formEntries.donorName,
+            donorReviewDate: formEntries.donorReviewDate,
+            returnSurplus: formEntries.returnSurplus,
+            restrictedType: formEntries.fundType,
+          };
+          const created = await createIncome.mutateAsync({ data: payload });
 
-      if (!valid) {
-        return;
-      }
-      setActiveTab(e.index);
-      return;
-    }
-    if (e.index === 2) {
-      // coming to designated tab
-      const valid = await trigger(['name', 'fundType', 'objective']);
-      if (!valid) {
-        setActiveTab(0);
-      }
-      setCanSave(false);
+          toast.success({
+            title: 'Created Income Fund ',
+            description: `Fund Name: ${created.fundName} `,
+            group: TOAST_GROUP,
+          });
+          resetWizard();
+        } catch (err) {
+          const message = err instanceof Error ? err.message : 'Unknown error';
+          toast.error({
+            title: 'Could not save Income Fund',
+            description: message,
+            group: TOAST_GROUP,
+          });
+        } finally {
+          setIsLoading(false);
+        }
+        break;
+      case 'Expendable':
+        try {
+          const payload = {
+            fundName: formEntries.fundName,
+            organizationId: orgId,
+            createdById: userId,
+            managedById: userId,
+            currencyCode: gbCurr.alphabeticCode,
+            currencyId: gbCurr.id,
+            reviewDate: formEntries.reviewDate
+              ? formEntries.reviewDate
+              : new Date(),
+            projectEndDate: formEntries.projectEndDate,
+            donorName: formEntries.donorName,
+            donorReviewDate: formEntries.donorReviewDate,
+            returnSurplus: formEntries.returnSurplus,
+            restrictedType: formEntries.fundType,
+          };
+
+          const created = await createExpendable.mutateAsync({ data: payload });
+          toast.success({
+            title: 'Created Endownment Expendable Fund ',
+            description: `Fund Name: ${created.fundName} `,
+            group: TOAST_GROUP,
+          });
+          resetWizard();
+        } catch (err) {
+          const message = err instanceof Error ? err.message : 'Unknown error';
+          toast.error({
+            title: 'Could not save Endownment Expendable',
+            description: message,
+            group: TOAST_GROUP,
+          });
+        } finally {
+          setIsLoading(false);
+        }
+        break;
+      case 'Permanent':
+        try {
+          const payload = {
+            fundName: formEntries.fundName,
+            organizationId: orgId,
+            createdById: userId,
+            managedById: userId,
+            currencyCode: gbCurr.alphabeticCode,
+            currencyId: gbCurr.id,
+            reviewDate: formEntries.reviewDate,
+            // ? formEntries.reviewDate
+            // : new Date(),
+            projectEndDate: formEntries.projectEndDate,
+            donorName: formEntries.donorName,
+            donorReviewDate: formEntries.donorReviewDate,
+            returnSurplus: formEntries.returnSurplus,
+            restrictedType: formEntries.fundType,
+          };
+          const created = await createPermanent.mutateAsync({ data: payload });
+          toast.success({
+            title: 'Created Endownment Permanent Fund ',
+            description: `Fund Name: ${created.fundName} `,
+            group: TOAST_GROUP,
+          });
+          resetWizard();
+        } catch (err) {
+          const message = err instanceof Error ? err.message : 'Unknown error';
+          toast.error({
+            title: 'Could not save Endownment Permanent Fund',
+            description: message,
+            group: TOAST_GROUP,
+          });
+        } finally {
+          setIsLoading(false);
+        }
     }
   };
 
-  const onFundSubmit = async (formData: FundNewFormValues) => {
-    setLoading(true);
-    const fundType = formData.fundType;
+  const renderGeneralFundContent = (
+    stepper: StepperRootInstance | null | undefined,
+  ) => {
+    return (
+      <>
+        <div className='flex flex-col gap-4 '>
+          <div className='border-2 border-dashed border-surface-200 dark:border-surface-700 rounded bg-surface-50 dark:bg-surface-950 flex-auto flex justify-center items-center font-medium '>
+            <div className='grid grid-cols-1 md:grid-cols-2 md:gap-4 w-full  mx-auto min-w-0'>
+              {/* Row 1: Fund Name, Fund Type */}
 
-    try {
-      const resp = await fundAddAction(formData, userId, orgId);
+              {/* Fund Name */}
+              <div className={fieldWrapperClass}>
+                <Controller
+                  name='fundName'
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <>
+                      <div className='flex '>
+                        <IftaLabel className='w-full'>
+                          <InputText
+                            id='fundName'
+                            value={field.value}
+                            onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                              field.onChange(e.target.value);
+                              trigger('fundName');
+                            }}
+                            invalid={fieldState.invalid}
+                            className='w-full'
+                          />
+                          <Label htmlFor='fundName'>Fund</Label>
+                        </IftaLabel>
+                      </div>
+                      <div className={errorMsgClass}>
+                        {getFormErrorMessage(fieldState.error)}
+                      </div>
+                    </>
+                  )}
+                />
+              </div>
 
-      if (resp.status === statusEnum.SUCCESS) {
-        // reset();
-        //    /funds/masterdata/create');
-        showToast(
-          'success',
-          resp.message,
-          `Fund name ${formData.name} Objective ${formData.objective}`,
-          false,
-          3000,
-        );
-        setTimeout(() => {
-          reset();
-          setFundTypeSelected('General');
-          router.push('/secure');
-        }, 3000);
-      } else {
-        showToast(
-          'error',
-          resp.message + 'else block',
-          resp.errMessage ? resp.errMessage : '',
-          true,
-          3000,
-        );
-      }
-      setLoading(false);
-    } catch (error) {
-      showToast(
-        'error',
-        'Could not create Fund ',
-        `invalid fund type`,
-        true,
-        3000,
-      );
-    }
+              {/* Fund Type  select */}
+              <div className={fieldWrapperClass}>
+                <Controller
+                  name='fundType'
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <>
+                      <div className='flex flex-col gap-1 '>
+                        <IftaLabel className='w-full'>
+                          <Select.Root
+                            id={field.name}
+                            value={field.value}
+                            onBlur={field.onBlur}
+                            onValueChange={(e: SelectValueChangeEvent) => {
+                              field.onChange(e.value);
+                              trigger('fundType');
+                            }}
+                            options={fundTypeList}
+                            optionLabel='label'
+                            optionValue='value'
+                            invalid={fieldState.invalid}
+                            className='w-full'
+                          >
+                            <Select.Trigger
+                              type='button'
+                              className='w-full min-w-0'
+                            >
+                              <Select.Value
+                                placeholder='Select a Fund type'
+                                className='truncate'
+                              />
+                              <Select.Indicator>
+                                <ExpandMoreIcon />
+                              </Select.Indicator>
+                              <Select.Clear type='button'>
+                                <CloseIcon />
+                              </Select.Clear>
+                            </Select.Trigger>
+                            <Select.Portal>
+                              <Select.Positioner>
+                                <Select.Popup>
+                                  <Select.List />
+                                </Select.Popup>
+                              </Select.Positioner>
+                            </Select.Portal>
+                          </Select.Root>
+                          <Label htmlFor='fundType'>Fund type</Label>
+                        </IftaLabel>
+                      </div>
+                      <div className='w-full min-w-0 max-w-[55ch] wrap-break-word'>
+                        {getFormErrorMessage(fieldState.error)}
+                      </div>
+                    </>
+                  )}
+                />
+              </div>
+
+              {/* Row 2: Donar name only*/}
+              <div className={fieldWrapperClassSpan2}>
+                <Controller
+                  name='donorName'
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <>
+                      <div className='flex '>
+                        <IftaLabel className='w-full'>
+                          <InputText
+                            id='donorName'
+                            value={field.value}
+                            onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                              field.onChange(e.target.value);
+                              trigger('donorName');
+                            }}
+                            invalid={fieldState.invalid}
+                            className='w-full'
+                          />
+                          <Label htmlFor='donorName'>Donor Name</Label>
+                        </IftaLabel>
+                      </div>
+                      <div className={errorMsgClass}>
+                        {getFormErrorMessage(fieldState.error)}
+                      </div>
+                    </>
+                  )}
+                />
+              </div>
+
+              {/* Objective  */}
+              <div className={fieldWrapperClassSpan2}>
+                <Controller
+                  name='objective'
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <>
+                      <div className='flex '>
+                        <FloatLabel variant='in'>
+                          <Textarea
+                            fluid
+                            id='objective'
+                            rows={5}
+                            autoResize
+                            style={{ resize: 'none' }}
+                            value={field.value ?? ''}
+                            onChange={(e: ChangeEvent<HTMLTextAreaElement>) => {
+                              field.onChange(e.target.value);
+                              trigger('objective');
+                            }}
+                            invalid={fieldState.invalid}
+                          />
+                          <Label htmlFor='objective'>Funding Objective</Label>
+                        </FloatLabel>
+                      </div>
+                      <div className={errorMsgClass}>
+                        {getFormErrorMessage(fieldState.error)}
+                      </div>
+                    </>
+                  )}
+                />
+              </div>
+
+              {/* Managed by user id */}
+              <div className={fieldWrapperClass}>
+                <Controller
+                  name='managedById'
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <>
+                      <div className='flex flex-col gap-1 '>
+                        <IftaLabel className='w-full'>
+                          <Select.Root
+                            id={field.name}
+                            value={field.value}
+                            onBlur={field.onBlur}
+                            onValueChange={(e: SelectValueChangeEvent) => {
+                              field.onChange(e.value);
+                              trigger('managedById');
+                            }}
+                            options={userNames}
+                            optionLabel='name'
+                            optionValue='id'
+                            invalid={fieldState.invalid}
+                            className='w-full'
+                          >
+                            <Select.Trigger
+                              type='button'
+                              className='w-full min-w-0'
+                            >
+                              <Select.Value
+                                placeholder='Select user'
+                                className='truncate'
+                              />
+                              <Select.Indicator>
+                                <ExpandMoreIcon />
+                              </Select.Indicator>
+                              <Select.Clear type='button'>
+                                <CloseIcon />
+                              </Select.Clear>
+                            </Select.Trigger>
+                            <Select.Portal>
+                              <Select.Positioner>
+                                <Select.Popup>
+                                  <Select.List />
+                                </Select.Popup>
+                              </Select.Positioner>
+                            </Select.Portal>
+                          </Select.Root>
+                          <Label htmlFor='managedById'>Managed by</Label>
+                        </IftaLabel>
+                      </div>
+                      <div className='w-full min-w-0 max-w-[55ch] wrap-break-word'>
+                        {getFormErrorMessage(fieldState.error)}
+                      </div>
+                    </>
+                  )}
+                />
+              </div>
+
+              {/* Review date*/}
+              <div className={fieldWrapperClass}>
+                <Controller
+                  name='reviewDate'
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <>
+                      <div className='flex '>
+                        <IftaLabel className='w-full'>
+                          <DatePicker.Root
+                            value={field.value}
+                            dateFormat='dd/mm/yy'
+                            minDate={tomorrow}
+
+                            onValueChange={(
+                              event: DatePickerRootValueChangeEvent,
+                            ) => {
+                              field.onChange(event.value);
+
+                              trigger('reviewDate');
+                            }}
+                          >
+                            <DatePicker.Input as={InputText} />
+                            <DatePicker.Portal>
+                              <DatePicker.Positioner>
+                                <DatePicker.Popup>
+                                  <DatePicker.Body>
+                                    <DatePicker.Panel>
+                                      <DatePicker.Calendar>
+                                        <DatePicker.Header>
+                                          <DatePicker.Prev
+                                            as={Button}
+                                            iconOnly
+                                            variant='text'
+                                            rounded
+                                            severity='secondary'
+                                            size='small'
+                                          >
+                                            <ChevronLeftOutlinedIcon />
+                                          </DatePicker.Prev>
+                                          <DatePicker.Title>
+                                            <DatePicker.SelectMonth />
+                                            <DatePicker.SelectYear />
+                                            <DatePicker.Decade />
+                                          </DatePicker.Title>
+                                          <DatePicker.Next
+                                            as={Button}
+                                            iconOnly
+                                            variant='text'
+                                            rounded
+                                            severity='secondary'
+                                            size='small'
+                                          >
+                                            <ChevronRightOutlinedIcon />
+                                          </DatePicker.Next>
+                                        </DatePicker.Header>
+                                        <DatePicker.Table>
+                                          <DatePicker.TableHead />
+                                          <DatePicker.TableBody />
+                                          <DatePicker.TableBody view='month' />
+                                          <DatePicker.TableBody view='year' />
+                                        </DatePicker.Table>
+                                      </DatePicker.Calendar>
+                                    </DatePicker.Panel>
+                                  </DatePicker.Body>
+                                </DatePicker.Popup>
+                              </DatePicker.Positioner>
+                            </DatePicker.Portal>
+                          </DatePicker.Root>
+
+                          <Label htmlFor='reviewDate'>Review date</Label>
+                        </IftaLabel>
+                      </div>
+                      <div className={errorMsgClass}>
+                        {getFormErrorMessage(fieldState.error)}
+                      </div>
+                    </>
+                  )}
+                />
+              </div>
+            </div>
+          </div>
+          <div className='flex pt-6 justify-end'>
+            <Button type='button' onClick={() => handleNext()}>
+              Next
+              <ArrowForwardOutlinedIcon />
+            </Button>
+          </div>
+        </div>
+      </>
+    );
   };
 
-  return (
-    <>
-      <Toast ref={toast} position='center' />
+  const renderRestrictedFundContent = (
+    stepper: StepperRootInstance | null | undefined,
+  ) => {
+    return (
+      <>
+        <div className='flex flex-col gap-4 '>
+          <div className='border-2  border-surface-200 dark:border-surface-700 rounded bg-surface-50 dark:bg-surface-950 flex-auto flex justify-center items-center font-medium '>
+            <div className='grid grid-cols-1 md:grid-cols-3 md:gap-4 w-full  mx-auto min-w-0'>
+              {/* Row 1 Project end date and Donar review date */}
+              {/* Project end date */}
 
-      <div className='flex justify-content-center align-items-center'>
-        <div className='flex w-1/2 '>
-          <Card
-            pt={{
-              root: {
-                className: 'w-200 md:w-full',
-              },
-              title: {
-                className:
-                  'flex justify-content-center align-items-center text-primary',
-              },
-            }}
-            title='New Fund'
-            className='z-50 rounded-md rounded-t-none '
-            // {
-            // <div className='flex justify-content-center align-items-center text-primary'>
+              {/* Project end date*/}
+              <div className={fieldWrapperClass}>
+                <Controller
+                  name='projectEndDate'
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <>
+                      <div className='flex '>
+                        <IftaLabel className='w-full'>
+                          <DatePicker.Root
+                            value={field.value}
+                            dateFormat='dd/mm/yy'
+                            minDate={tomorrow}
+                            onValueChange={(
+                              event: DatePickerRootValueChangeEvent,
+                            ) => {
+                              field.onChange(event.value);
+                              trigger('projectEndDate');
+                            }}
+                          >
+                            <DatePicker.Input as={InputText} />
+                            <DatePicker.Portal>
+                              <DatePicker.Positioner>
+                                <DatePicker.Popup>
+                                  <DatePicker.Body>
+                                    <DatePicker.Panel>
+                                      <DatePicker.Calendar>
+                                        <DatePicker.Header>
+                                          <DatePicker.Prev
+                                            as={Button}
+                                            iconOnly
+                                            variant='text'
+                                            rounded
+                                            severity='secondary'
+                                            size='small'
+                                          >
+                                            <ChevronLeftOutlinedIcon />
+                                          </DatePicker.Prev>
+                                          <DatePicker.Title>
+                                            <DatePicker.SelectMonth />
+                                            <DatePicker.SelectYear />
+                                            <DatePicker.Decade />
+                                          </DatePicker.Title>
+                                          <DatePicker.Next
+                                            as={Button}
+                                            iconOnly
+                                            variant='text'
+                                            rounded
+                                            severity='secondary'
+                                            size='small'
+                                          >
+                                            <ChevronRightOutlinedIcon />
+                                          </DatePicker.Next>
+                                        </DatePicker.Header>
+                                        <DatePicker.Table>
+                                          <DatePicker.TableHead />
+                                          <DatePicker.TableBody />
+                                          <DatePicker.TableBody view='month' />
+                                          <DatePicker.TableBody view='year' />
+                                        </DatePicker.Table>
+                                      </DatePicker.Calendar>
+                                    </DatePicker.Panel>
+                                  </DatePicker.Body>
+                                </DatePicker.Popup>
+                              </DatePicker.Positioner>
+                            </DatePicker.Portal>
+                          </DatePicker.Root>
 
-            // </div>
-            // }
+                          <Label htmlFor='projectEndDate'>
+                            Project End Date
+                          </Label>
+                        </IftaLabel>
+                      </div>
+                      <div className={errorMsgClass}>
+                        {getFormErrorMessage(fieldState.error)}
+                      </div>
+                    </>
+                  )}
+                />
+              </div>
+
+              {/* Donar review date*/}
+              <div className={fieldWrapperClass}>
+                <Controller
+                  name='donorReviewDate'
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <>
+                      <div className='flex '>
+                        <IftaLabel className='w-full'>
+                          <DatePicker.Root
+                            value={field.value}
+                            dateFormat='dd/mm/yy'
+                            minDate={tomorrow}
+                            onValueChange={(
+                              event: DatePickerRootValueChangeEvent,
+                            ) => {
+                              field.onChange(event.value);
+                              trigger('donorReviewDate');
+                            }}
+                          >
+                            <DatePicker.Input as={InputText} />
+                            <DatePicker.Portal>
+                              <DatePicker.Positioner>
+                                <DatePicker.Popup>
+                                  <DatePicker.Body>
+                                    <DatePicker.Panel>
+                                      <DatePicker.Calendar>
+                                        <DatePicker.Header>
+                                          <DatePicker.Prev
+                                            as={Button}
+                                            iconOnly
+                                            variant='text'
+                                            rounded
+                                            severity='secondary'
+                                            size='small'
+                                          >
+                                            <ChevronLeftOutlinedIcon />
+                                          </DatePicker.Prev>
+                                          <DatePicker.Title>
+                                            <DatePicker.SelectMonth />
+                                            <DatePicker.SelectYear />
+                                            <DatePicker.Decade />
+                                          </DatePicker.Title>
+                                          <DatePicker.Next
+                                            as={Button}
+                                            iconOnly
+                                            variant='text'
+                                            rounded
+                                            severity='secondary'
+                                            size='small'
+                                          >
+                                            <ChevronRightOutlinedIcon />
+                                          </DatePicker.Next>
+                                        </DatePicker.Header>
+                                        <DatePicker.Table>
+                                          <DatePicker.TableHead />
+                                          <DatePicker.TableBody />
+                                          <DatePicker.TableBody view='month' />
+                                          <DatePicker.TableBody view='year' />
+                                        </DatePicker.Table>
+                                      </DatePicker.Calendar>
+                                    </DatePicker.Panel>
+                                  </DatePicker.Body>
+                                </DatePicker.Popup>
+                              </DatePicker.Positioner>
+                            </DatePicker.Portal>
+                          </DatePicker.Root>
+
+                          <Label htmlFor='donorReviewDate'>
+                            Donar review date
+                          </Label>
+                        </IftaLabel>
+                      </div>
+                      <div className={errorMsgClass}>
+                        {getFormErrorMessage(fieldState.error)}
+                      </div>
+                    </>
+                  )}
+                />
+              </div>
+
+              {/* Return Surplus */}
+              <div className={fieldWrapperClass}>
+                <Controller
+                  name='returnSurplus'
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <>
+                      <div className='flex justify-center items-center gap-2'>
+                        <ToggleSwitch.Root
+                          inputId='returnSurplus'
+                          checked={field.value}
+                          onCheckedChange={(
+                            event: ToggleSwitchRootChangeEvent,
+                          ) => {
+                            field.onChange(event.checked);
+                            trigger('returnSurplus');
+                          }}
+                        >
+                          <ToggleSwitch.Control>
+                            <ToggleSwitch.Handle />
+                          </ToggleSwitch.Control>
+                        </ToggleSwitch.Root>
+                        <Label htmlFor='returnSurplus'>Return Surplus</Label>
+                      </div>
+                      <div className={errorMsgClass}>
+                        {getFormErrorMessage(fieldState.error)}
+                      </div>
+                    </>
+                  )}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className='flex pt-6 justify-between'>
+          <Button
+            type='button'
+            severity='secondary'
+            onClick={() => handleBack()}
           >
-            <form onSubmit={handleSubmit(onFundSubmit)}>
-              <TabView
-                activeIndex={activeTab}
-                onTabChange={(e: TabViewTabChangeEvent) => onTabChange(e)}
-              >
-                <TabPanel header='Basic Information' className='flex w-1/2'>
-                  <div className='formgrid grid'>
-                    {/* Name line */}
-                    <div className='field col-12'>
-                      <Controller
-                        name='name'
-                        control={control}
-                        render={({ field, fieldState }) => (
-                          <>
-                            <label
-                              htmlFor={field.name}
-                              className={classNames({
-                                'p-error': errors.name,
-                              })}
-                            ></label>
-                            <span className='p-float-label'>
-                              <InputText
-                                id={field.name}
-                                width={'100%'}
-                                value={field.value}
-                                className={classNames({
-                                  'p-invalid': fieldState.error,
-                                })}
-                                onChange={(e) => field.onChange(e.target.value)}
-                              />
-                              <label htmlFor={field.name}>Fund Name</label>
-                            </span>
-                            {getFormErrorMessage(field.name)}
-                          </>
-                        )}
-                      />
-                    </div>
+            Back
+            <ArrowBackOutlinedIcon />
+          </Button>
+          <Button type='button' onClick={() => handleNext()}>
+            Next
+            <ArrowForwardOutlinedIcon />
+          </Button>
+        </div>
+      </>
+    );
+  };
 
-                    {/* Donar line */}
-                    <div className='field col-12'>
-                      <Controller
-                        name='donar'
-                        control={control}
-                        render={({ field, fieldState }) => (
-                          <>
-                            <label
-                              htmlFor={field.name}
-                              className={classNames({
-                                'p-error': errors.name,
-                              })}
-                            ></label>
-                            <span className='p-float-label'>
-                              <InputText
-                                id={field.name}
-                                width={'100%'}
-                                value={field.value}
-                                className={classNames({
-                                  'p-invalid': fieldState.error,
-                                })}
-                                onChange={(e) => field.onChange(e.target.value)}
-                              />
-                              <label htmlFor={field.name}>Donar</label>
-                            </span>
-                            {getFormErrorMessage(field.name)}
-                          </>
-                        )}
-                      />
-                    </div>
-
-                    {/* Fund Type */}
-                    <div className='field col-12'>
-                      <Controller
-                        name='fundType'
-                        control={control}
-                        render={({ field, fieldState }) => (
-                          <>
-                            <label
-                              htmlFor={field.name}
-                              className={classNames({
-                                'p-error': errors.name,
-                              })}
-                            ></label>
-                            <span className='p-float-label'>
-                              <Dropdown
-                                id={field.name}
-                                onChange={handleFundTypeChange}
-                                placeholder='Select fund type'
-                                value={fundTypeSelected}
-                                defaultValue={fundTypes[0].name}
-                                options={fundTypes}
-                                optionValue='id'
-                                optionLabel='description'
-                                className={classNames({
-                                  'p-invalid': fieldState.error,
-                                })}
-                              />
-                              <label htmlFor={field.name}>Fund Type</label>
-                            </span>
-                            {getFormErrorMessage(field.name)}
-                          </>
-                        )}
-                      />
-                    </div>
-
-                    {/* Objective */}
-                    <div className='field col-12'>
-                      <Controller
-                        name='objective'
-                        control={control}
-                        render={({ field, fieldState }) => (
-                          <>
-                            <label
-                              htmlFor={field.name}
-                              className={classNames({
-                                'p-error': errors.name,
-                              })}
-                            ></label>
-                            <span className='p-float-label'>
-                              <InputTextarea
-                                id={field.name}
-                                value={field.value}
-                                rows={5}
-                                cols={40}
-                                onChange={(
-                                  e: React.ChangeEvent<HTMLTextAreaElement>,
-                                ) => handleObjectiveChange(e.target.value)}
-                                //onChange={(e) => field.onChange(e.target.value)}
-                                className={classNames({
-                                  'p-invalid': fieldState.error,
-                                })}
-                              />
-                              <label htmlFor={field.name}>Fund Objective</label>
-                            </span>
-                            {getFormErrorMessage(field.name)}
-                          </>
-                        )}
-                      />
-                    </div>
-
-                    {/* Review date */}
-                    <div className='field col-12'>
-                      <FloatLabel>
-                        <Calendar
-                          id='reviewDate'
-                          dateFormat='dd/M/yy'
-                          value={reviewDate}
-                          minDate={new Date()}
-                          onChange={(
-                            e: FormEvent<
-                              Date,
-                              React.SyntheticEvent<Element, Event>
-                            >,
-                          ) => onReviewDateChange(e.value ? e.value : currDate)}
-                          showIcon
-                        />
-                        <label htmlFor='reviewDate'>Progress Review Date</label>
-                      </FloatLabel>
-                    </div>
-                  </div>
-                </TabPanel>
-                <TabPanel header='Restricted Fund'>
-                  <div className='formgrid grid  '>
-                    <div className='field col-12 mt-3'>
-                      {/* Project end date */}
-                      <FloatLabel>
-                        <Calendar
-                          id='projectEndDate'
-                          dateFormat='dd/M/yy'
-                          value={projectEndDate}
-                          minDate={new Date()}
-                          onChange={(
-                            e: FormEvent<
-                              Date,
-                              React.SyntheticEvent<Element, Event>
-                            >,
-                          ) => onProjectEndDate(e.value ? e.value : currDate)}
-                          showIcon
-                        />
-                        <label htmlFor='projectEndDate'>Project End Date</label>
-                      </FloatLabel>
-                    </div>
-
-                    {/* next Donar review date */}
-                    <div className='field col-12 mt-3'>
-                      {/* Project end date */}
-                      <FloatLabel>
-                        <Calendar
-                          id='nextDonarReviewDate'
-                          dateFormat='dd/M/yy'
-                          value={nextDonarReviewDate}
-                          minDate={new Date()}
-                          onChange={(
-                            e: FormEvent<
-                              Date,
-                              React.SyntheticEvent<Element, Event>
-                            >,
-                          ) =>
-                            onNextDonarReviewDate(e.value ? e.value : currDate)
-                          }
-                          showIcon
-                        />
-                        <label htmlFor='nextDonarReviewDate'>
-                          Next review with Donar due
-                        </label>
-                      </FloatLabel>
-                    </div>
-
-                    {/* Can trf surplus to gen fund */}
-                    <div className='flex flex-col'>
-                      <div>
-                        <label htmlFor='returnSurplus'>
-                          Return any surplus to Donar
-                        </label>
+  const renderDestignatedFundContent = (
+    stepper: StepperRootInstance | null | undefined,
+  ) => {
+    return (
+      <>
+        <div className='flex flex-col gap-4 '>
+          <div className='border-2 border-dashed border-surface-200 dark:border-surface-700 rounded bg-surface-50 dark:bg-surface-950 flex-auto flex justify-center items-center font-medium '>
+            <div className='grid grid-cols-1 md:grid-cols-2 md:gap-4 w-full  mx-auto min-w-0'>
+              {/* Row 1: Designation meeting and designated by*/}
+              <div className={fieldWrapperClass}>
+                <Controller
+                  name='designatedMeeting'
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <>
+                      <div className='flex '>
+                        <IftaLabel className='w-full'>
+                          <InputText
+                            id='designatedMeeting'
+                            value={field.value}
+                            onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                              field.onChange(e.target.value);
+                              trigger('designatedMeeting');
+                            }}
+                            invalid={fieldState.invalid}
+                            className='w-full'
+                          />
+                          <Label htmlFor='designatedMeeting'>
+                            Designation Meeting
+                          </Label>
+                        </IftaLabel>
                       </div>
-                      <div>
-                        <InputSwitch
-                          id='returnSurplus'
-                          checked={returnSurplus}
-                          onChange={(e) => onReturnSurplus(e.value)}
-                        />
+                      <div className={errorMsgClass}>
+                        {getFormErrorMessage(fieldState.error)}
                       </div>
-                    </div>
-                  </div>
-                </TabPanel>
-                <TabPanel header='Designated Fund'>
-                  <div className='formgrid grid'>
-                    {/* Designated date */}
-                    <div className='field col-12 mt-3'>
-                      {/* Project end date */}
-                      <FloatLabel>
-                        <Calendar
-                          id='designatedDate'
-                          dateFormat='dd/M/yy'
-                          value={designatedDate}
-                          minDate={new Date()}
-                          onChange={(
-                            e: FormEvent<
-                              Date,
-                              React.SyntheticEvent<Element, Event>
-                            >,
-                          ) => onDesignatedDate(e.value ? e.value : currDate)}
-                          showIcon
-                        />
-                        <label htmlFor='designatedDate'>Date designated</label>
-                      </FloatLabel>
-                    </div>
-                  </div>
+                    </>
+                  )}
+                />
+              </div>
+              <div />
 
-                  {/* Designated meeting line */}
-                  <div className='field col-12'>
-                    <Controller
-                      name='designatedMeeting'
-                      control={control}
-                      render={({ field, fieldState }) => (
-                        <>
-                          <label
-                            htmlFor={field.name}
-                            className={classNames({
-                              'p-error': errors.name,
-                            })}
-                          ></label>
-                          <span className='p-float-label'>
-                            <InputText
-                              id={field.name}
-                              width={'100%'}
+              {/* Designated by user id */}
+              <div className={fieldWrapperClass}>
+                <Controller
+                  name='designatedById'
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <>
+                      <div className='flex flex-col gap-1 '>
+                        <IftaLabel className='w-full'>
+                          <Select.Root
+                            id={field.name}
+                            value={field.value}
+                            onBlur={field.onBlur}
+                            onValueChange={(e: SelectValueChangeEvent) => {
+                              field.onChange(e.value);
+                              trigger('designatedById');
+                            }}
+                            options={userNames}
+                            optionLabel='name'
+                            optionValue='id'
+                            invalid={fieldState.invalid}
+                            className='w-full'
+                          >
+                            <Select.Trigger
+                              type='button'
+                              className='w-full min-w-0'
+                            >
+                              <Select.Value
+                                placeholder='Select user'
+                                className='truncate'
+                              />
+                              <Select.Indicator>
+                                <ExpandMoreIcon />
+                              </Select.Indicator>
+                              <Select.Clear type='button'>
+                                <CloseIcon />
+                              </Select.Clear>
+                            </Select.Trigger>
+                            <Select.Portal>
+                              <Select.Positioner>
+                                <Select.Popup>
+                                  <Select.List />
+                                </Select.Popup>
+                              </Select.Positioner>
+                            </Select.Portal>
+                          </Select.Root>
+                          <Label htmlFor='designatedById'>Designated by</Label>
+                        </IftaLabel>
+                      </div>
+                      <div className='w-full min-w-0 max-w-[55ch] wrap-break-word'>
+                        {getFormErrorMessage(fieldState.error)}
+                      </div>
+                    </>
+                  )}
+                />
+              </div>
+
+              {/* Designated date */}
+              <div className='flex flex-row col-start-1 gap-2'>
+                <div className='flex flex-col  col-start-1 md:gap-2 min-w-0 max-w-[55ch]'>
+                  <Controller
+                    name='designatedDate'
+                    control={control}
+                    render={({ field, fieldState }) => (
+                      <>
+                        <div className='flex '>
+                          <IftaLabel className='w-full'>
+                            <DatePicker.Root
                               value={field.value}
-                              size={50}
-                              className={classNames({
-                                'p-invalid': fieldState.error,
-                              })}
-                              onChange={(e) => field.onChange(e.target.value)}
-                            />
-                            <label htmlFor={field.name}>
-                              Designated at meeting
-                            </label>
-                          </span>
-                          {getFormErrorMessage(field.name)}
-                        </>
-                      )}
-                    />
-                  </div>
-                </TabPanel>
-              </TabView>
+                              dateFormat='dd/mm/yy'
+                              minDate={new Date()}
+                              onValueChange={(
+                                event: DatePickerRootValueChangeEvent,
+                              ) => {
+                                field.onChange(event.value);
+                                trigger('designatedDate');
+                              }}
+                            >
+                              <DatePicker.Input as={InputText} />
+                              <DatePicker.Portal>
+                                <DatePicker.Positioner>
+                                  <DatePicker.Popup>
+                                    <DatePicker.Body>
+                                      <DatePicker.Panel>
+                                        <DatePicker.Calendar>
+                                          <DatePicker.Header>
+                                            <DatePicker.Prev
+                                              as={Button}
+                                              iconOnly
+                                              variant='text'
+                                              rounded
+                                              severity='secondary'
+                                              size='small'
+                                            >
+                                              <ChevronLeftOutlinedIcon />
+                                            </DatePicker.Prev>
+                                            <DatePicker.Title>
+                                              <DatePicker.SelectMonth />
+                                              <DatePicker.SelectYear />
+                                              <DatePicker.Decade />
+                                            </DatePicker.Title>
+                                            <DatePicker.Next
+                                              as={Button}
+                                              iconOnly
+                                              variant='text'
+                                              rounded
+                                              severity='secondary'
+                                              size='small'
+                                            >
+                                              <ChevronRightOutlinedIcon />
+                                            </DatePicker.Next>
+                                          </DatePicker.Header>
+                                          <DatePicker.Table>
+                                            <DatePicker.TableHead />
+                                            <DatePicker.TableBody />
+                                            <DatePicker.TableBody view='month' />
+                                            <DatePicker.TableBody view='year' />
+                                          </DatePicker.Table>
+                                        </DatePicker.Calendar>
+                                      </DatePicker.Panel>
+                                    </DatePicker.Body>
+                                  </DatePicker.Popup>
+                                </DatePicker.Positioner>
+                              </DatePicker.Portal>
+                            </DatePicker.Root>
 
-              <div className='flex flex-row space-x-10'>
-                <div>
-                  <Button type='submit' disabled={!canSave} severity='success'>
-                    Save Fund
-                  </Button>
+                            <Label htmlFor='designatedDate'>
+                              Designation Date
+                            </Label>
+                          </IftaLabel>
+                        </div>
+                        <div className={errorMsgClass}>
+                          {getFormErrorMessage(fieldState.error)}
+                        </div>
+                      </>
+                    )}
+                  />
                 </div>
-                <div className='ml-2'>
-                  <Button
-                    type='reset'
-                    disabled={loading}
-                    severity='danger'
-                    onClick={() => onFundReset()}
-                  >
-                    Reset fund
-                  </Button>
+
+                {/* Project end date */}
+                <div className={fieldWrapperClass}>
+                  <Controller
+                    name='projectEndDate'
+                    control={control}
+                    render={({ field, fieldState }) => (
+                      <>
+                        <div className='flex '>
+                          <IftaLabel className='w-full'>
+                            <DatePicker.Root
+                              value={field.value}
+                              dateFormat='dd/mm/yy'
+                              minDate={new Date()}
+                              onValueChange={(
+                                event: DatePickerRootValueChangeEvent,
+                              ) => {
+                                field.onChange(event.value);
+                                trigger('projectEndDate');
+                              }}
+                            >
+                              <DatePicker.Input as={InputText} />
+                              <DatePicker.Portal>
+                                <DatePicker.Positioner>
+                                  <DatePicker.Popup>
+                                    <DatePicker.Body>
+                                      <DatePicker.Panel>
+                                        <DatePicker.Calendar>
+                                          <DatePicker.Header>
+                                            <DatePicker.Prev
+                                              as={Button}
+                                              iconOnly
+                                              variant='text'
+                                              rounded
+                                              severity='secondary'
+                                              size='small'
+                                            >
+                                              <ChevronLeftOutlinedIcon />
+                                            </DatePicker.Prev>
+                                            <DatePicker.Title>
+                                              <DatePicker.SelectMonth />
+                                              <DatePicker.SelectYear />
+                                              <DatePicker.Decade />
+                                            </DatePicker.Title>
+                                            <DatePicker.Next
+                                              as={Button}
+                                              iconOnly
+                                              variant='text'
+                                              rounded
+                                              severity='secondary'
+                                              size='small'
+                                            >
+                                              <ChevronRightOutlinedIcon />
+                                            </DatePicker.Next>
+                                          </DatePicker.Header>
+                                          <DatePicker.Table>
+                                            <DatePicker.TableHead />
+                                            <DatePicker.TableBody />
+                                            <DatePicker.TableBody view='month' />
+                                            <DatePicker.TableBody view='year' />
+                                          </DatePicker.Table>
+                                        </DatePicker.Calendar>
+                                      </DatePicker.Panel>
+                                    </DatePicker.Body>
+                                  </DatePicker.Popup>
+                                </DatePicker.Positioner>
+                              </DatePicker.Portal>
+                            </DatePicker.Root>
+
+                            <Label htmlFor='projectEndDate'>
+                              Project Expected End Date
+                            </Label>
+                          </IftaLabel>
+                        </div>
+                        <div className={errorMsgClass}>
+                          {getFormErrorMessage(fieldState.error)}
+                        </div>
+                      </>
+                    )}
+                  />
                 </div>
               </div>
-            </form>
-          </Card>
+            </div>
+          </div>
+          <div className='flex pt-6 justify-between'>
+            <Button
+              type='button'
+              severity='secondary'
+              onClick={() => handleBack()}
+            >
+              Back
+              <ArrowBackOutlinedIcon />
+            </Button>
+            <Button type='button' onClick={() => handleNext()}>
+              Next
+              <ArrowForwardOutlinedIcon />
+            </Button>
+          </div>
         </div>
-      </div>
-    </>
-  );
+      </>
+    );
+  };
+
+  const renderFundReviewContent = (
+    stepper: StepperRootInstance | null | undefined,
+  ) => {
+    return (
+      <>
+        <div className='w-full min-w-0'>
+          <div className='border-2  border-surface-200 dark:border-surface-700 rounded bg-surface-50 dark:bg-surface-950 p-2 md:p-4 w-full min-w-0 '>
+            <div className='w-full  mx-auto min-w-0'>
+              <Accordion.Root className='w-full min-w-0 '>
+                <Accordion.Panel value='1'>
+                  <Accordion.Header>
+                    <Accordion.Trigger className='flex justify-between items-center w-full'>
+                      General
+                    </Accordion.Trigger>
+                  </Accordion.Header>
+                  <Accordion.Content>
+                    <div className='grid grid-cols-1 md:grid-cols-2 gap-3 w-full min-w-0'>
+                      <div className='min-w-0'>
+                        {renderReadOnly('r-fund', 'Fund', v.fundName)}
+                      </div>
+                      <div className='min-w-0'>
+                        {renderReadOnly('r-fundType', 'Fund Type', v.fundType)}
+                      </div>
+                      <div className='min-w-0'>
+                        {renderReadOnly(
+                          'r-managedBy',
+                          'Managed By',
+                          userNames.find((u) => u.id === v.managedById)?.name,
+                        )}
+                      </div>
+                      <div className='min-w-0'>
+                        {renderReadOnly(
+                          'r-reviewdate',
+                          'Review Date',
+                          fmtDate(v.reviewDate),
+                        )}
+                      </div>
+                    </div>
+                  </Accordion.Content>
+                </Accordion.Panel>
+                {visible.includes('2') && (
+                  <Accordion.Panel value='2'>
+                    <Accordion.Header>
+                      <Accordion.Trigger className='flex justify-between items-center w-full'>
+                        Restricted Fund
+                      </Accordion.Trigger>
+                    </Accordion.Header>
+                    <Accordion.Content>
+                      <div className='grid grid-cols-1 md:grid-cols-3 gap-2 w-full min-w-0'>
+                        <div className='min-w-0'>
+                          {renderReadOnly(
+                            'r-projEndDate',
+                            'Project End Date',
+                            fmtDate(v.projectEndDate),
+                          )}
+                        </div>
+                        <div className='min-w-0'>
+                          {renderReadOnly(
+                            'r-donorReviewDate',
+                            'Donor Review Date',
+                            fmtDate(v.donorReviewDate),
+                          )}
+                        </div>
+                        <div className='min-w-0'>
+                          {renderReadOnly(
+                            'r-returnSurplus',
+                            'Return Surplud',
+                            v.returnSurplus ? 'Yes' : 'No',
+                          )}
+                        </div>
+                      </div>
+                    </Accordion.Content>
+                  </Accordion.Panel>
+                )}
+                {visible.includes('3') && (
+                  <Accordion.Panel value='3'>
+                    <Accordion.Header>
+                      <Accordion.Trigger className='flex justify-between items-center w-full'>
+                        Designated
+                      </Accordion.Trigger>
+                    </Accordion.Header>
+                    <Accordion.Content>
+                      {/* Designated panel */}
+                      <div className='grid grid-cols-1 md:grid-cols-2 gap-3 w-full min-w-0'>
+                        <div className='min-w-0'>
+                          {renderReadOnly(
+                            'r-meeting',
+                            'Designation Meeting',
+                            v.designatedMeeting,
+                          )}
+                        </div>
+                        <div className='min-w-0'>
+                          {renderReadOnly(
+                            'r-by',
+                            'Designated by',
+                            userNames.find((u) => u.id === v.designatedById)
+                              ?.name,
+                          )}
+                        </div>
+                        <div className='min-w-0'>
+                          {renderReadOnly(
+                            'r-date',
+                            'Designation Date',
+                            fmtDate(v.designatedDate),
+                          )}
+                        </div>
+                        <div className='min-w-0'>
+                          {renderReadOnly(
+                            'r-end',
+                            'Project Expected End Date',
+                            fmtDate(v.projectEndDate),
+                          )}
+                        </div>
+                      </div>
+                    </Accordion.Content>
+                  </Accordion.Panel>
+                )}
+              </Accordion.Root>
+              <div className='flex flex-col  justify-center items-center gap-2 min-w-0  '>
+                <Controller
+                  name='confirmCorrect'
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <>
+                      <div className='flex flex-wrap justify-center items-center gap-2'>
+                        <label
+                          htmlFor='confirmCorrect'
+                          className={
+                            fieldState.invalid ? 'text-red-500' : undefined
+                          }
+                        >
+                          Are all the entries are correct?
+                        </label>
+                        <ToggleSwitch.Root
+                          id='confirmCorrect'
+
+                          checked={field.value}
+                          onCheckedChange={(e: ToggleSwitchRootChangeEvent) => {
+                            field.onChange(e.checked);
+                            trigger('confirmCorrect');
+                          }}
+                          invalid={fieldState.invalid}
+                          className='w-full'
+                        >
+                          <ToggleSwitch.Control>
+                            <ToggleSwitch.Handle />
+                          </ToggleSwitch.Control>
+                        </ToggleSwitch.Root>
+
+                        {getFormErrorMessage(fieldState.error)}
+                      </div>
+                    </>
+                  )}
+                />
+              </div>
+            </div>
+            <div className='flex flex-wrap justify-center gap-2 pt-4'>
+              <Button
+                severity='success'
+                type='submit'
+                onClick={handleSubmit(onFinalSubmit, (errs) => {
+                  const bad = visible.find((k) =>
+                    stepFundNewFields[k].some((f) => f in errs),
+                  );
+                  if (bad && bad !== '4') setActiveStep(bad);
+                })}
+              >
+                Save Fund
+                <SaveOutlinedIcon />
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <Button type='button' onClick={() => handleBack()}>
+            Back
+            <ArrowBackOutlinedIcon />
+          </Button>
+        </div>
+      </>
+    );
+  };
+
+  if (isNarrow) {
+    const current = steps.find((s) => s.value === activeStep)!;
+    return (
+      <>
+        <AppToaster group={TOAST_GROUP} />
+        <form className='w-full min-w-0' onSubmit={(e) => e.preventDefault()}>
+          <p className='mb-3 font-semibold'>
+            Step {visible.indexOf(activeStep) + 1} of {visible.length}:{' '}
+            {current.title}
+          </p>
+          {current.content({
+            stepper: null,
+          } as unknown as StepperPanelInstance)}
+        </form>
+      </>
+    );
+  } else {
+    return (
+      <>
+        <AppToaster group={TOAST_GROUP} />
+        <form onSubmit={(e) => e.preventDefault()}>
+          <Stepper.Root
+            value={activeStep}
+            onValueChange={(e: any) =>
+              setActiveStep(String(e.value) as StepKey)
+            }
+            linear
+            className='min-w-0'
+          >
+            <Stepper.List>
+              {visibleSteps.map((s, i) => (
+                <Stepper.Step key={s.value} value={s.value}>
+                  <Stepper.Header>
+                    <Stepper.Number>{i + 1}</Stepper.Number>
+                    <Stepper.Title>{s.title}</Stepper.Title>
+                  </Stepper.Header>
+                </Stepper.Step>
+              ))}
+            </Stepper.List>
+            <Stepper.Panels>
+              {visibleSteps.map((s) => (
+                <Stepper.Panel key={s.value} asChild value={s.value}>
+                  {(instance: StepperPanelInstance) => (
+                    <>{s.content(instance)}</>
+                  )}
+                </Stepper.Panel>
+              ))}
+            </Stepper.Panels>
+          </Stepper.Root>
+        </form>
+      </>
+    );
+  }
 }

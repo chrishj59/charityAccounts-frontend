@@ -1,4 +1,3 @@
-import { mixValues } from 'framer-motion';
 import { z } from 'zod';
 
 export const fundNewSchema = z
@@ -9,7 +8,7 @@ export const fundNewSchema = z
     objective: z.string().optional(),
     reviewDate: z.date(),
     projectEndDate: z.date().optional(),
-    nextDonarReviewDate: z.date().optional(),
+    donorReviewDate: z.date().optional(),
     returnSurplus: z.boolean().default(false).optional(),
     designatedDate: z.date().optional(),
     designatedById: z.int().optional(),

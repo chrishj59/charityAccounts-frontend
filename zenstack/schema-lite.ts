@@ -19,17 +19,20 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "String",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("cuid") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("cuid") as FieldDefault
                 },
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 updatedAt: {
                     name: "updatedAt",
                     type: "DateTime",
-                    updatedAt: true
+                    updatedAt: true,
+                    attributes: [{ name: "@updatedAt" }] as readonly AttributeApplication[]
                 },
                 name: {
                     name: "name",
@@ -43,6 +46,7 @@ export class SchemaType implements SchemaDef {
                 ownerId: {
                     name: "ownerId",
                     type: "String",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.member(ExpressionUtils.call("auth"), ["userId"]) }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.member(ExpressionUtils.call("auth"), ["userId"]) as FieldDefault,
                     foreignKeyFor: [
                         "owner"
@@ -58,6 +62,7 @@ export class SchemaType implements SchemaDef {
                     name: "organizationId",
                     type: "String",
                     optional: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.member(ExpressionUtils.call("auth"), ["organizationId"]) }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.member(ExpressionUtils.call("auth"), ["organizationId"]) as FieldDefault,
                     foreignKeyFor: [
                         "organization"
@@ -82,6 +87,7 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "Int",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("autoincrement") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("autoincrement") as FieldDefault
                 },
                 year: {
@@ -112,6 +118,7 @@ export class SchemaType implements SchemaDef {
                     name: "organizationId",
                     type: "String",
                     optional: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.member(ExpressionUtils.call("auth"), ["organizationId"]) }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.member(ExpressionUtils.call("auth"), ["organizationId"]) as FieldDefault,
                     foreignKeyFor: [
                         "organization"
@@ -130,17 +137,20 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "String",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("cuid") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("cuid") as FieldDefault
                 },
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 updatedAt: {
                     name: "updatedAt",
                     type: "DateTime",
-                    updatedAt: true
+                    updatedAt: true,
+                    attributes: [{ name: "@updatedAt" }] as readonly AttributeApplication[]
                 },
                 title: {
                     name: "title",
@@ -149,6 +159,7 @@ export class SchemaType implements SchemaDef {
                 done: {
                     name: "done",
                     type: "Boolean",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(false) }] }] as readonly AttributeApplication[],
                     default: false as FieldDefault
                 },
                 listId: {
@@ -176,26 +187,31 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "String",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("cuid") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("cuid") as FieldDefault
                 },
                 name: {
                     name: "name",
                     type: "String",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault
                 },
                 displayName: {
                     name: "displayName",
                     type: "String",
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(1) }, { name: "max", value: ExpressionUtils.literal(40) }, { name: "message", value: ExpressionUtils.literal("Display name is required up to 40 characters") }] }, { name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault
                 },
                 firstName: {
                     name: "firstName",
                     type: "String",
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(1) }, { name: "max", value: ExpressionUtils.literal(40) }, { name: "message", value: ExpressionUtils.literal("First name is required up to 40 characters") }] }, { name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault
                 },
                 familyName: {
                     name: "familyName",
                     type: "String",
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(1) }, { name: "max", value: ExpressionUtils.literal(40) }, { name: "message", value: ExpressionUtils.literal("Family name is required up to 40 characters") }] }, { name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault
                 },
                 email: {
@@ -206,6 +222,7 @@ export class SchemaType implements SchemaDef {
                 emailVerified: {
                     name: "emailVerified",
                     type: "Boolean",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(false) }] }] as readonly AttributeApplication[],
                     default: false as FieldDefault
                 },
                 image: {
@@ -216,17 +233,20 @@ export class SchemaType implements SchemaDef {
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 updatedAt: {
                     name: "updatedAt",
                     type: "DateTime",
                     updatedAt: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 role: {
                     name: "role",
                     type: "Role",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("user") }] }] as readonly AttributeApplication[],
                     default: "user" as FieldDefault
                 },
                 banned: {
@@ -498,12 +518,14 @@ export class SchemaType implements SchemaDef {
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 updatedAt: {
                     name: "updatedAt",
                     type: "DateTime",
-                    updatedAt: true
+                    updatedAt: true,
+                    attributes: [{ name: "@updatedAt" }] as readonly AttributeApplication[]
                 }
             },
             idFields: ["id"],
@@ -535,6 +557,7 @@ export class SchemaType implements SchemaDef {
                     name: "createdAt",
                     type: "DateTime",
                     optional: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 updatedAt: {
@@ -542,6 +565,7 @@ export class SchemaType implements SchemaDef {
                     type: "DateTime",
                     optional: true,
                     updatedAt: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 }
             },
@@ -579,16 +603,19 @@ export class SchemaType implements SchemaDef {
                 },
                 tradingName: {
                     name: "tradingName",
-                    type: "String"
+                    type: "String",
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(1) }, { name: "max", value: ExpressionUtils.literal(50) }, { name: "message", value: ExpressionUtils.literal("Must be between 1 and 50 characters") }] }] as readonly AttributeApplication[]
                 },
                 legalForm: {
                     name: "legalForm",
                     type: "OrgLegalForm",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("SoleTrader") }] }] as readonly AttributeApplication[],
                     default: "SoleTrader" as FieldDefault
                 },
                 legalName: {
                     name: "legalName",
-                    type: "String"
+                    type: "String",
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(1) }, { name: "max", value: ExpressionUtils.literal(50) }, { name: "message", value: ExpressionUtils.literal("Must be between 1 and 50 characters") }] }] as readonly AttributeApplication[]
                 },
                 charityNumber: {
                     name: "charityNumber",
@@ -613,15 +640,18 @@ export class SchemaType implements SchemaDef {
                 idType: {
                     name: "idType",
                     type: "OrgIdentificationType",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("UTR_tax_ref") }] }] as readonly AttributeApplication[],
                     default: "UTR_tax_ref" as FieldDefault
                 },
                 identification: {
                     name: "identification",
-                    type: "String"
+                    type: "String",
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(1) }, { name: "max", value: ExpressionUtils.literal(50) }, { name: "message", value: ExpressionUtils.literal("Must be between 1 and 50 characters") }] }] as readonly AttributeApplication[]
                 },
                 accountType: {
                     name: "accountType",
                     type: "OrgPlanType",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("Trial") }] }] as readonly AttributeApplication[],
                     default: "Trial" as FieldDefault
                 },
                 members: {
@@ -700,6 +730,7 @@ export class SchemaType implements SchemaDef {
                     name: "createdAt",
                     type: "DateTime",
                     optional: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 updatedAt: {
@@ -707,6 +738,7 @@ export class SchemaType implements SchemaDef {
                     type: "DateTime",
                     optional: true,
                     updatedAt: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 }
             },
@@ -741,12 +773,14 @@ export class SchemaType implements SchemaDef {
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 updatedAt: {
                     name: "updatedAt",
                     type: "DateTime",
                     updatedAt: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 }
             },
@@ -794,12 +828,14 @@ export class SchemaType implements SchemaDef {
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 updatedAt: {
                     name: "updatedAt",
                     type: "DateTime",
-                    updatedAt: true
+                    updatedAt: true,
+                    attributes: [{ name: "@updatedAt" }] as readonly AttributeApplication[]
                 }
             },
             idFields: ["id"],
@@ -842,12 +878,14 @@ export class SchemaType implements SchemaDef {
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 updatesAt: {
                     name: "updatesAt",
                     type: "DateTime",
                     updatedAt: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 }
             },
@@ -878,7 +916,8 @@ export class SchemaType implements SchemaDef {
                 },
                 email: {
                     name: "email",
-                    type: "String"
+                    type: "String",
+                    attributes: [{ name: "@email" }] as readonly AttributeApplication[]
                 },
                 role: {
                     name: "role",
@@ -981,6 +1020,7 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "Int",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("autoincrement") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("autoincrement") as FieldDefault
                 },
                 name: {
@@ -990,20 +1030,24 @@ export class SchemaType implements SchemaDef {
                 alpha2: {
                     name: "alpha2",
                     type: "String",
-                    unique: true
+                    unique: true,
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(1) }, { name: "max", value: ExpressionUtils.literal(2) }, { name: "message", value: ExpressionUtils.literal("Code must be length 2 char") }] }] as readonly AttributeApplication[]
                 },
                 alpha3: {
                     name: "alpha3",
                     type: "String",
-                    unique: true
+                    unique: true,
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(1) }, { name: "max", value: ExpressionUtils.literal(3) }, { name: "message", value: ExpressionUtils.literal("ISO address code3 must be 3 char length ") }] }] as readonly AttributeApplication[]
                 },
                 countryCode: {
                     name: "countryCode",
-                    type: "String"
+                    type: "String",
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(1) }, { name: "max", value: ExpressionUtils.literal(3) }, { name: "message", value: ExpressionUtils.literal("3 digit country code") }] }] as readonly AttributeApplication[]
                 },
                 iso3166: {
                     name: "iso3166",
-                    type: "String"
+                    type: "String",
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(1) }, { name: "max", value: ExpressionUtils.literal(15) }, { name: "message", value: ExpressionUtils.literal("ISO 1366 coa_update") }] }] as readonly AttributeApplication[]
                 },
                 region: {
                     name: "region",
@@ -1066,6 +1110,7 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "Int",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("autoincrement") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("autoincrement") as FieldDefault
                 },
                 entity: {
@@ -1142,6 +1187,7 @@ export class SchemaType implements SchemaDef {
                     name: "regionId",
                     type: "Int",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("autoincrement") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("autoincrement") as FieldDefault
                 },
                 isoCountryId: {
@@ -1170,11 +1216,13 @@ export class SchemaType implements SchemaDef {
                 },
                 regionCode: {
                     name: "regionCode",
-                    type: "String"
+                    type: "String",
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(3) }] }] as readonly AttributeApplication[]
                 },
                 subRegionCode: {
                     name: "subRegionCode",
-                    type: "String"
+                    type: "String",
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(3) }] }] as readonly AttributeApplication[]
                 }
             },
             idFields: ["regionId"],
@@ -1189,37 +1237,44 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "Int",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("autoincrement") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("autoincrement") as FieldDefault
                 },
                 buildingCode: {
                     name: "buildingCode",
                     type: "String",
-                    optional: true
+                    optional: true,
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(0) }, { name: "max", value: ExpressionUtils.literal(10) }, { name: "message", value: ExpressionUtils.literal("building code can be up 10 characters") }] }] as readonly AttributeApplication[]
                 },
                 room: {
                     name: "room",
                     type: "String",
-                    optional: true
+                    optional: true,
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(0) }, { name: "max", value: ExpressionUtils.literal(10) }, { name: "message", value: ExpressionUtils.literal("room can be up 10 characters") }] }] as readonly AttributeApplication[]
                 },
                 careOf: {
                     name: "careOf",
                     type: "String",
-                    optional: true
+                    optional: true,
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(0) }, { name: "max", value: ExpressionUtils.literal(50) }, { name: "message", value: ExpressionUtils.literal("Care of be up 10 characters") }] }] as readonly AttributeApplication[]
                 },
                 street2: {
                     name: "street2",
                     type: "String",
-                    optional: true
+                    optional: true,
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(0) }, { name: "max", value: ExpressionUtils.literal(50) }, { name: "message", value: ExpressionUtils.literal("Street2 can be up 10 characters") }] }] as readonly AttributeApplication[]
                 },
                 street3: {
                     name: "street3",
                     type: "String",
-                    optional: true
+                    optional: true,
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(0) }, { name: "max", value: ExpressionUtils.literal(50) }, { name: "message", value: ExpressionUtils.literal("Street3 can be up 10 characters") }] }] as readonly AttributeApplication[]
                 },
                 houseName: {
                     name: "houseName",
                     type: "String",
-                    optional: true
+                    optional: true,
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(0) }, { name: "max", value: ExpressionUtils.literal(50) }, { name: "message", value: ExpressionUtils.literal("House name  can be up 10 characters") }] }] as readonly AttributeApplication[]
                 },
                 houseNumber: {
                     name: "houseNumber",
@@ -1228,21 +1283,25 @@ export class SchemaType implements SchemaDef {
                 },
                 street: {
                     name: "street",
-                    type: "String"
+                    type: "String",
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(1) }, { name: "max", value: ExpressionUtils.literal(50) }, { name: "message", value: ExpressionUtils.literal("Street must be upto 50 char") }] }] as readonly AttributeApplication[]
                 },
                 town: {
                     name: "town",
                     type: "String",
-                    optional: true
+                    optional: true,
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(0) }, { name: "max", value: ExpressionUtils.literal(50) }, { name: "message", value: ExpressionUtils.literal("Town can be up 10 characters") }] }] as readonly AttributeApplication[]
                 },
                 county: {
                     name: "county",
                     type: "String",
-                    optional: true
+                    optional: true,
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(0) }, { name: "max", value: ExpressionUtils.literal(50) }, { name: "message", value: ExpressionUtils.literal("County can be up 10 characters") }] }] as readonly AttributeApplication[]
                 },
                 postCode: {
                     name: "postCode",
-                    type: "String"
+                    type: "String",
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(1) }, { name: "max", value: ExpressionUtils.literal(10) }, { name: "message", value: ExpressionUtils.literal("Post code must be up 10 characters") }] }] as readonly AttributeApplication[]
                 },
                 isoCountryId: {
                     name: "isoCountryId",
@@ -1271,12 +1330,14 @@ export class SchemaType implements SchemaDef {
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 updatedAt: {
                     name: "updatedAt",
                     type: "DateTime",
                     updatedAt: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 createdById: {
@@ -1383,12 +1444,14 @@ export class SchemaType implements SchemaDef {
                     name: "enabled",
                     type: "Boolean",
                     optional: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(true) }] }] as readonly AttributeApplication[],
                     default: true as FieldDefault
                 },
                 rateLimitEnabled: {
                     name: "rateLimitEnabled",
                     type: "Boolean",
                     optional: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(true) }] }] as readonly AttributeApplication[],
                     default: true as FieldDefault
                 },
                 rateLimitTimeWindow: {
@@ -1453,6 +1516,7 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "String",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("uuid") as FieldDefault
                 },
                 name: {
@@ -1498,11 +1562,13 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "String",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("uuid") as FieldDefault
                 },
                 name: {
                     name: "name",
-                    type: "String"
+                    type: "String",
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(1) }, { name: "max", value: ExpressionUtils.literal(40) }, { name: "message", value: ExpressionUtils.literal("Partner name is requiredd") }] }] as readonly AttributeApplication[]
                 },
                 personType: {
                     name: "personType",
@@ -1522,7 +1588,8 @@ export class SchemaType implements SchemaDef {
                 },
                 searchTerm: {
                     name: "searchTerm",
-                    type: "String"
+                    type: "String",
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(1) }, { name: "max", value: ExpressionUtils.literal(20) }, { name: "message", value: ExpressionUtils.literal("Search term to find partners") }] }] as readonly AttributeApplication[]
                 },
                 stripeId: {
                     name: "stripeId",
@@ -1536,12 +1603,14 @@ export class SchemaType implements SchemaDef {
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 updatedAt: {
                     name: "updatedAt",
                     type: "DateTime",
                     updatedAt: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 createdById: {
@@ -1559,7 +1628,8 @@ export class SchemaType implements SchemaDef {
                 type: {
                     name: "type",
                     type: "String",
-                    isDiscriminator: true
+                    isDiscriminator: true,
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(1) }, { name: "max", value: ExpressionUtils.literal(20) }, { name: "message", value: ExpressionUtils.literal("Type of partner") }] }] as readonly AttributeApplication[]
                 }
             },
             idFields: ["id"],
@@ -1577,12 +1647,14 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "String",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("uuid") as FieldDefault
                 },
                 name: {
                     name: "name",
                     type: "String",
-                    originModel: "Partner"
+                    originModel: "Partner",
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(1) }, { name: "max", value: ExpressionUtils.literal(40) }, { name: "message", value: ExpressionUtils.literal("Partner name is requiredd") }] }] as readonly AttributeApplication[]
                 },
                 personType: {
                     name: "personType",
@@ -1606,7 +1678,8 @@ export class SchemaType implements SchemaDef {
                 searchTerm: {
                     name: "searchTerm",
                     type: "String",
-                    originModel: "Partner"
+                    originModel: "Partner",
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(1) }, { name: "max", value: ExpressionUtils.literal(20) }, { name: "message", value: ExpressionUtils.literal("Search term to find partners") }] }] as readonly AttributeApplication[]
                 },
                 stripeId: {
                     name: "stripeId",
@@ -1623,6 +1696,7 @@ export class SchemaType implements SchemaDef {
                     name: "createdAt",
                     type: "DateTime",
                     originModel: "Partner",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 updatedAt: {
@@ -1630,6 +1704,7 @@ export class SchemaType implements SchemaDef {
                     type: "DateTime",
                     updatedAt: true,
                     originModel: "Partner",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 createdById: {
@@ -1650,7 +1725,8 @@ export class SchemaType implements SchemaDef {
                     name: "type",
                     type: "String",
                     originModel: "Partner",
-                    isDiscriminator: true
+                    isDiscriminator: true,
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(1) }, { name: "max", value: ExpressionUtils.literal(20) }, { name: "message", value: ExpressionUtils.literal("Type of partner") }] }] as readonly AttributeApplication[]
                 },
                 reconAccountId: {
                     name: "reconAccountId",
@@ -1681,6 +1757,7 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "Int",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("autoincrement") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("autoincrement") as FieldDefault
                 },
                 title: {
@@ -1690,6 +1767,7 @@ export class SchemaType implements SchemaDef {
                 calendarBased: {
                     name: "calendarBased",
                     type: "Boolean",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(false) }] }] as readonly AttributeApplication[],
                     default: false as FieldDefault
                 },
                 rulePeriods: {
@@ -1701,6 +1779,7 @@ export class SchemaType implements SchemaDef {
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 updatedAt: {
@@ -1708,6 +1787,7 @@ export class SchemaType implements SchemaDef {
                     type: "DateTime",
                     optional: true,
                     updatedAt: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 createdById: {
@@ -1785,6 +1865,7 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "Int",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("autoincrement") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("autoincrement") as FieldDefault
                 },
                 periodName: {
@@ -1822,6 +1903,7 @@ export class SchemaType implements SchemaDef {
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 updatedAt: {
@@ -1829,6 +1911,7 @@ export class SchemaType implements SchemaDef {
                     type: "DateTime",
                     optional: true,
                     updatedAt: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 createdById: {
@@ -1888,6 +1971,7 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "Int",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("autoincrement") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("autoincrement") as FieldDefault
                 },
                 name: {
@@ -1911,6 +1995,7 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "Int",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("autoincrement") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("autoincrement") as FieldDefault
                 },
                 name: {
@@ -1951,12 +2036,14 @@ export class SchemaType implements SchemaDef {
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 updatedAt: {
                     name: "updatedAt",
                     type: "DateTime",
                     updatedAt: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 createdById: {
@@ -1999,6 +2086,7 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "Int",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("autoincrement") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("autoincrement") as FieldDefault
                 },
                 name: {
@@ -2038,12 +2126,14 @@ export class SchemaType implements SchemaDef {
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 updatedAt: {
                     name: "updatedAt",
                     type: "DateTime",
                     updatedAt: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 createdById: {
@@ -2085,6 +2175,7 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "Int",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("autoincrement") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("autoincrement") as FieldDefault
                 },
                 companyCode: {
@@ -2190,12 +2281,14 @@ export class SchemaType implements SchemaDef {
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 updatedAt: {
                     name: "updatedAt",
                     type: "DateTime",
                     updatedAt: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 createdById: {
@@ -2273,17 +2366,20 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "String",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("uuid") as FieldDefault
                 },
                 updatedAt: {
                     name: "updatedAt",
                     type: "DateTime",
                     updatedAt: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 fundName: {
@@ -2303,6 +2399,7 @@ export class SchemaType implements SchemaDef {
                 organizationId: {
                     name: "organizationId",
                     type: "String",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault,
                     foreignKeyFor: [
                         "organization"
@@ -2311,6 +2408,7 @@ export class SchemaType implements SchemaDef {
                 teamId: {
                     name: "teamId",
                     type: "String",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault
                 },
                 organization: {
@@ -2345,6 +2443,7 @@ export class SchemaType implements SchemaDef {
                 fundType: {
                     name: "fundType",
                     type: "String",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 reviewDate: {
@@ -2373,6 +2472,7 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "String",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("uuid") as FieldDefault
                 },
                 updatedAt: {
@@ -2380,12 +2480,14 @@ export class SchemaType implements SchemaDef {
                     type: "DateTime",
                     updatedAt: true,
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 fundName: {
@@ -2409,6 +2511,7 @@ export class SchemaType implements SchemaDef {
                     name: "organizationId",
                     type: "String",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault,
                     foreignKeyFor: [
                         "organization"
@@ -2418,6 +2521,7 @@ export class SchemaType implements SchemaDef {
                     name: "teamId",
                     type: "String",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault
                 },
                 organization: {
@@ -2458,6 +2562,7 @@ export class SchemaType implements SchemaDef {
                     name: "fundType",
                     type: "String",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 reviewDate: {
@@ -2475,11 +2580,13 @@ export class SchemaType implements SchemaDef {
                 balance: {
                     name: "balance",
                     type: "Int",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(0) }] }] as readonly AttributeApplication[],
                     default: 0 as FieldDefault
                 },
                 curcyCode: {
                     name: "curcyCode",
                     type: "String",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault
                 },
                 balances: {
@@ -2514,6 +2621,7 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "String",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("uuid") as FieldDefault
                 },
                 updatedAt: {
@@ -2521,12 +2629,14 @@ export class SchemaType implements SchemaDef {
                     type: "DateTime",
                     updatedAt: true,
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 fundName: {
@@ -2550,6 +2660,7 @@ export class SchemaType implements SchemaDef {
                     name: "organizationId",
                     type: "String",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault,
                     foreignKeyFor: [
                         "organization"
@@ -2559,6 +2670,7 @@ export class SchemaType implements SchemaDef {
                     name: "teamId",
                     type: "String",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault
                 },
                 organization: {
@@ -2599,6 +2711,7 @@ export class SchemaType implements SchemaDef {
                     name: "fundType",
                     type: "String",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 reviewDate: {
@@ -2648,6 +2761,7 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "String",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("uuid") as FieldDefault
                 },
                 updatedAt: {
@@ -2655,12 +2769,14 @@ export class SchemaType implements SchemaDef {
                     type: "DateTime",
                     updatedAt: true,
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 fundName: {
@@ -2684,6 +2800,7 @@ export class SchemaType implements SchemaDef {
                     name: "organizationId",
                     type: "String",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault,
                     foreignKeyFor: [
                         "organization"
@@ -2693,6 +2810,7 @@ export class SchemaType implements SchemaDef {
                     name: "teamId",
                     type: "String",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault
                 },
                 organization: {
@@ -2733,6 +2851,7 @@ export class SchemaType implements SchemaDef {
                     name: "fundType",
                     type: "String",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 reviewDate: {
@@ -2773,16 +2892,19 @@ export class SchemaType implements SchemaDef {
                 designatedBal: {
                     name: "designatedBal",
                     type: "Int",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(0) }] }] as readonly AttributeApplication[],
                     default: 0 as FieldDefault
                 },
                 curcyCode: {
                     name: "curcyCode",
                     type: "String",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault
                 },
                 currentBal: {
                     name: "currentBal",
                     type: "Int",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(0) }] }] as readonly AttributeApplication[],
                     default: 0 as FieldDefault
                 },
                 designatedDate: {
@@ -2804,6 +2926,7 @@ export class SchemaType implements SchemaDef {
                 designatedMeeting: {
                     name: "designatedMeeting",
                     type: "String",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault
                 },
                 undesignateMeeting: {
@@ -2875,6 +2998,7 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "String",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("uuid") as FieldDefault
                 },
                 updatedAt: {
@@ -2882,12 +3006,14 @@ export class SchemaType implements SchemaDef {
                     type: "DateTime",
                     updatedAt: true,
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 fundName: {
@@ -2911,6 +3037,7 @@ export class SchemaType implements SchemaDef {
                     name: "organizationId",
                     type: "String",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault,
                     foreignKeyFor: [
                         "organization"
@@ -2920,6 +3047,7 @@ export class SchemaType implements SchemaDef {
                     name: "teamId",
                     type: "String",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault
                 },
                 organization: {
@@ -2960,6 +3088,7 @@ export class SchemaType implements SchemaDef {
                     name: "fundType",
                     type: "String",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 reviewDate: {
@@ -3000,11 +3129,13 @@ export class SchemaType implements SchemaDef {
                 balance: {
                     name: "balance",
                     type: "Int",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(0) }] }] as readonly AttributeApplication[],
                     default: 0 as FieldDefault
                 },
                 curcyCode: {
                     name: "curcyCode",
                     type: "String",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault
                 },
                 balances: {
@@ -3039,6 +3170,7 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "String",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("uuid") as FieldDefault
                 },
                 updatedAt: {
@@ -3046,12 +3178,14 @@ export class SchemaType implements SchemaDef {
                     type: "DateTime",
                     updatedAt: true,
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 fundName: {
@@ -3075,6 +3209,7 @@ export class SchemaType implements SchemaDef {
                     name: "organizationId",
                     type: "String",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault,
                     foreignKeyFor: [
                         "organization"
@@ -3084,6 +3219,7 @@ export class SchemaType implements SchemaDef {
                     name: "teamId",
                     type: "String",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault
                 },
                 organization: {
@@ -3124,6 +3260,7 @@ export class SchemaType implements SchemaDef {
                     name: "fundType",
                     type: "String",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 reviewDate: {
@@ -3164,21 +3301,25 @@ export class SchemaType implements SchemaDef {
                 initalCapital: {
                     name: "initalCapital",
                     type: "Int",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(0) }] }] as readonly AttributeApplication[],
                     default: 0 as FieldDefault
                 },
                 incomeEarned: {
                     name: "incomeEarned",
                     type: "Int",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(0) }] }] as readonly AttributeApplication[],
                     default: 0 as FieldDefault
                 },
                 incomeBalance: {
                     name: "incomeBalance",
                     type: "Int",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(0) }] }] as readonly AttributeApplication[],
                     default: 0 as FieldDefault
                 },
                 capitalBalance: {
                     name: "capitalBalance",
                     type: "Int",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(0) }] }] as readonly AttributeApplication[],
                     default: 0 as FieldDefault
                 },
                 permanentIncomeBalances: {
@@ -3196,6 +3337,7 @@ export class SchemaType implements SchemaDef {
                 curcyCode: {
                     name: "curcyCode",
                     type: "String",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault
                 },
                 currencyId: {
@@ -3224,6 +3366,7 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "String",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("uuid") as FieldDefault
                 },
                 updatedAt: {
@@ -3231,12 +3374,14 @@ export class SchemaType implements SchemaDef {
                     type: "DateTime",
                     updatedAt: true,
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 fundName: {
@@ -3260,6 +3405,7 @@ export class SchemaType implements SchemaDef {
                     name: "organizationId",
                     type: "String",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault,
                     foreignKeyFor: [
                         "organization"
@@ -3269,6 +3415,7 @@ export class SchemaType implements SchemaDef {
                     name: "teamId",
                     type: "String",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault
                 },
                 organization: {
@@ -3309,6 +3456,7 @@ export class SchemaType implements SchemaDef {
                     name: "fundType",
                     type: "String",
                     originModel: "Fund",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 reviewDate: {
@@ -3349,21 +3497,25 @@ export class SchemaType implements SchemaDef {
                 initalCapital: {
                     name: "initalCapital",
                     type: "Int",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(0) }] }] as readonly AttributeApplication[],
                     default: 0 as FieldDefault
                 },
                 incomeEarned: {
                     name: "incomeEarned",
                     type: "Int",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(0) }] }] as readonly AttributeApplication[],
                     default: 0 as FieldDefault
                 },
                 incomeBalance: {
                     name: "incomeBalance",
                     type: "Int",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(0) }] }] as readonly AttributeApplication[],
                     default: 0 as FieldDefault
                 },
                 capitalBalance: {
                     name: "capitalBalance",
                     type: "Int",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(0) }] }] as readonly AttributeApplication[],
                     default: 0 as FieldDefault
                 },
                 expendableIncomeBalances: {
@@ -3381,6 +3533,7 @@ export class SchemaType implements SchemaDef {
                 curcyCode: {
                     name: "curcyCode",
                     type: "String",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault
                 },
                 currencyId: {
@@ -3408,6 +3561,7 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "String",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("uuid") as FieldDefault
                 },
                 fiscalPeriod: {
@@ -3421,11 +3575,13 @@ export class SchemaType implements SchemaDef {
                 balance: {
                     name: "balance",
                     type: "Int",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(0) }] }] as readonly AttributeApplication[],
                     default: 0 as FieldDefault
                 },
                 curcyCode: {
                     name: "curcyCode",
                     type: "String",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("") }] }] as readonly AttributeApplication[],
                     default: "" as FieldDefault
                 },
                 currencyId: {
@@ -3551,17 +3707,20 @@ export class SchemaType implements SchemaDef {
                     name: "id",
                     type: "String",
                     id: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("uuid") as FieldDefault
                 },
                 createdAt: {
                     name: "createdAt",
                     type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 },
                 updatedAt: {
                     name: "updatedAt",
                     type: "DateTime",
-                    updatedAt: true
+                    updatedAt: true,
+                    attributes: [{ name: "@updatedAt" }] as readonly AttributeApplication[]
                 },
                 ref: {
                     name: "ref",
@@ -3608,10 +3767,7 @@ export class SchemaType implements SchemaDef {
                     name: "role",
                     type: "String"
                 }
-            },
-            attributes: [
-                { name: "@@auth" }
-            ] as readonly AttributeApplication[]
+            }
         }
     } as const;
     enums = {

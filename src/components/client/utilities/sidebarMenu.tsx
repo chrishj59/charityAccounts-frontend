@@ -248,12 +248,10 @@ export default function SideBarMenuResponsive({
   const { data: session, isPending, error } = useSession();
 
   const globalRoles = new Set(session?.user?.role?.split(',') ?? []);
-  console.log(`globalRoles ${JSON.stringify(globalRoles, null, 2)}`);
 
   // const canSee = (roles?: string[]) =>
   //   !roles || roles.some((r) => orgRoles.has(r));
   const isSiteAdmin = globalRoles.has('admin');
-  console.log(`isSiteAdmin ${JSON.stringify(isSiteAdmin, null, 2)}`);
   const canSee = (g: MenuGroup) => {
     if (isSiteAdmin) return true; // site admins see everything (optional)
     if (g.siteAdmin) return false; // platform menu: only site admins

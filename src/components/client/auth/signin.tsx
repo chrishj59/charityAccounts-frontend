@@ -83,9 +83,6 @@ export default function SignInCharitas() {
           setLoading(false);
         },
         onError: (ctx) => {
-          alert(
-            `signin failed error message ${JSON.stringify(ctx.error, null, 2)}`,
-          );
           notify({
             title: 'Sigin failed',
             description: ctx.error.message,
@@ -200,7 +197,7 @@ export default function SignInCharitas() {
               />
               <Button
                 as={Link}
-                href='/forgot-password'
+                href='/forget-password'
                 variant='link'
                 className='p-0'
               >

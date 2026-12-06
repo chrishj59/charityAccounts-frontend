@@ -9,31 +9,38 @@ export const addressSchema = z
     careOf: z.string().max(50, 'The maximum length is 50  ').optional(),
     street2: z.string().max(50, 'The maximum length is 50  ').optional(),
     street3: z.string().max(50, 'Street3 can be up 10 characters').optional(),
-    houseNumber: z.number().optional(),
+    houseNumber: z.number().nullable().optional(),
     houseName: z.string().max(50, 'Name can be up 50 characters').optional(),
-    street: z.string().max(50, 'Street can be up 50 characters'),
-    town: z.string().max(50, 'Town can be up 50 characters').optional(),
+    street: z
+      .string()
+      .min(2, 'Street is required')
+      .max(50, 'Street can be up 50 characters'),
+    town: z.string().max(50, 'Town can be up 50 characters'),
     county: z.string().max(50, 'Town can be up 50 characters').optional(),
-    postCode: z.string().max(10, 'Post Code is required').toUpperCase().trim(),
-    // .refine((val) => ukPostcodeRegex.test(val), {
-    //   message: 'Invalid UK postcode format',
-    // }),
-    isoCountryId: z.number(),
+    postCode: z
+      .string()
+      .min(2, 'Post Code is required')
+      .max(10)
+      .toUpperCase()
+      .trim(),
+
+    countryCode: z.string(),
   })
   .superRefine((data, ctx) => {
-    if (!data.houseName && !data.houseNumber) {
+    if (!data.houseName && data.houseNumber == null) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Either House Name or Number is required',
+        path: ['houseNumber'],
+      });
       ctx.addIssue({
         code: 'custom',
         message: 'Either House Name or Number is required',
         path: ['houseName'],
       });
-      ctx.addIssue({
-        code: 'custom',
-        message: 'Either House Name or Number is required',
-        path: ['houseCounty'],
-      });
     }
-    if (data.postCode && data.isoCountryId === 235) {
+
+    if (data.postCode && data.countryCode === '826') {
       const normalized = data.postCode.trim().toUpperCase();
 
       if (!ukPostcodeRegex.test(normalized)) {

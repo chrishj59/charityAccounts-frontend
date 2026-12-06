@@ -1,9 +1,9 @@
 import { Organization, UserWithRole } from 'better-auth/plugins';
-import { ToastMessage } from 'primereact/toast';
 
 import { Dispatch, SetStateAction } from 'react';
-import { FiscalPeriodRule } from '~/zenstack/models';
+import { FiscalPeriodRule } from '~/src/zenstack/models';
 import { FundUI } from './ui-types/fund';
+import { addDays, startOfDay } from 'date-fns';
 
 export type Dispatcher<S> = Dispatch<SetStateAction<S>>;
 
@@ -49,4 +49,12 @@ export function isFundUI(value: FundUI | responseType): value is FundUI {
     'id' in value &&
     'fundName' in value
   );
+}
+
+export function tomorrow(): Date {
+  return startOfDay(addDays(new Date(), 1));
+}
+
+export function startOfNewDay(): Date {
+  return startOfDay(new Date());
 }

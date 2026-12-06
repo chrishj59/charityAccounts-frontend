@@ -2,9 +2,9 @@ import { organisationIdTypeEnum } from '~/src/app/constants/constants';
 
 import {
   OrgIdentificationType,
-  OrgPlanType,
+  OrgPlanEnum,
   OrgLegalForm,
-} from '~/zenstack/models';
+} from '~/src/zenstack/models';
 
 export type OrganisationUI = {
   name: string | undefined;
@@ -21,6 +21,6 @@ export type OrganisationUI = {
   companyName: null | string | undefined;
   idType: OrgIdentificationType | undefined;
   identification: string | undefined;
-  accountType: OrgPlanType | undefined;
+  accountType: OrgPlanEnum | undefined;
   id: string;
 };

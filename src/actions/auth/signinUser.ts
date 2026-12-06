@@ -4,6 +4,7 @@ import { APIError } from 'better-auth';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { auth } from '~/src/lib/auth';
+import { logError } from '~/src/lib/helper/logError';
 
 type SignInEmailResponse = {
   success: boolean;
@@ -15,7 +16,7 @@ export async function signinUserAction(
   await auth.api.signInEmail({
     body: { email, password },
   });
-  console.log(`after auth.api.signInEmail`);
+
   let session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -27,9 +28,8 @@ export async function signinUserAction(
   let organizationRole: string | undefined = undefined;
 
   const currentSession = session.session;
-  console.log(`currentSession ${JSON.stringify(currentSession, null, 2)}`);
+
   const currentSessionUser = session.user;
-  console.log(`currentSessionUserId ${currentSessionUser.id}`);
 
   // const memberships = await db.member.findMany({
   //   where: { userId: session.user.id },
@@ -38,10 +38,8 @@ export async function signinUserAction(
     headers: await headers(),
   });
 
-  console.log(`organisations member of ${JSON.stringify(orgs)}`);
   if (orgs.length > 0) {
     const userOrg = orgs[0];
-    console.log(`before call setActiveOrganization with`);
 
     try {
       await auth.api.setActiveOrganization({
@@ -51,15 +49,13 @@ export async function signinUserAction(
         },
         headers: await headers(),
       });
-      console.log('called auth.api.setActiveOrganization ');
     } catch (err: any) {
       if (err instanceof APIError) {
         console.log(err.status, err.message);
+        logError('Sign in User', err);
         return false;
       } else {
-        console.log(
-          `other auth.api.setActiveOrganization error ${JSON.stringify(err, null, 2)}`,
-        );
+        logError('set ActiveOrg error', err);
       }
     }
 
@@ -88,6 +84,6 @@ export async function signinUserAction(
     //   console.log(`Created default fund ${JSON.stringify(fund)}`);
     // }
   }
-  redirect('/secure');
+  redirect('/secure/home');
   return true;
 }

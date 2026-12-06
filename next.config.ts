@@ -1,12 +1,8 @@
 import type { NextConfig } from 'next';
+
 const nextConfig: NextConfig = {
-  reactStrictMode: true,
-  // experimental: {
-  //   authInterrupts: true,
-  // },
-  turbopack: {
-    root: __dirname,
-  },
+  /* config options here */
+  cacheComponents: true,
 };
 
-module.exports = nextConfig;
+export default nextConfig;

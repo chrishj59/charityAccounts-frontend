@@ -1,5 +1,5 @@
 import { Organization, Team, UserWithRole } from 'better-auth/plugins';
-import { User } from '~/zenstack/models';
+import { User } from '~/src/zenstack/models';
 
 export interface NEW_USER {
   user: UserWithRole;

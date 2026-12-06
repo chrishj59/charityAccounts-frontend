@@ -14,7 +14,7 @@ export type GeneralFundUI = {
 
 export type RestrictedFundUI = {
   projectEndDate?: Date;
-  nextDonarReviewDate?: Date;
+  donorReviewDate?: Date;
   returnSurplus?: boolean;
   designatedFund?: DesignatedFundUI;
   incomeFund?: IncomeFundUI;
@@ -66,7 +66,7 @@ export type EndownmentExpendableUI = {
 export type FundUI = {
   id: string;
   fundName: string;
-  donarName?: string;
+  donorName?: string;
   objective?: string;
   fundType: string;
   reviewDate?: Date;
@@ -79,9 +79,9 @@ export type FundUI = {
 };
 
 export enum FundTypeEnum {
-  'General',
-  'Designated',
-  'Income',
-  'Expendable',
-  'Permanent',
+  General,
+  Designated,
+  Income,
+  Expendable,
+  Permanent,
 }

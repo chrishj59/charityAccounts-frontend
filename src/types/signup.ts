@@ -1,8 +1,8 @@
 import {
   OrgIdentificationType,
   OrgLegalForm,
-  OrgPlanType,
-} from '~/zenstack/models';
+  OrgPlanEnum,
+} from '~/src/zenstack/models';
 import { orgInputValues } from '../zodSchema/signupOrg-schema';
 
 type User = {
@@ -25,7 +25,7 @@ type Org = {
   companyName: string | null;
   idType: OrgIdentificationType;
   identification: string;
-  accountType: OrgPlanType;
+  accountType: OrgPlanEnum;
 };
 
 export type signupPost = {

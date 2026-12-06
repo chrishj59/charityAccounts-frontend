@@ -15,11 +15,11 @@ export default async function CurrencyUpload() {
     headers: await headers(),
   });
   if (!session) {
-    redirect('/unauthorised', RedirectType.replace);
+    redirect('/secure/unauthorised', RedirectType.replace);
   }
 
   // if (session.user.role !== 'admin') {
-  //   redirect('/unauthorised', RedirectType.replace);
+  //   redirect('/secure/unauthorised', RedirectType.replace);
   // }
   const userId = session.user.id;
 

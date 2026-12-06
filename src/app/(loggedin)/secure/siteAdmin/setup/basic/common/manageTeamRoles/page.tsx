@@ -18,7 +18,7 @@ export default async function ManageTeamRolesPage() {
     headers: await headers(),
   });
   if (!session) {
-    redirect('/unauthorised', RedirectType.replace);
+    redirect('/secure/unauthorised', RedirectType.replace);
   }
   console.log(
     `ManageTeamRolesPage session ${JSON.stringify(session, null, 2)}`,

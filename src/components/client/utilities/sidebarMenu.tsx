@@ -199,6 +199,28 @@ const menuGroups: MenuGroup[] = [
       },
     ],
   },
+  {
+    label: 'Set-up',
+    roles: ['tenantAdmin'],
+    items: [
+      {
+        label: 'Accounting',
+
+        children: [
+          {
+            label: 'Chart of Accounts',
+            children: [
+              { label: 'New', href: '/secure/orgAdmin/accounting/coa/new' },
+              {
+                label: 'Update',
+                href: '/secure/orgAdmin/accounting/coa/update',
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 // const siteAdminMenuGroup: MenuGroup = {

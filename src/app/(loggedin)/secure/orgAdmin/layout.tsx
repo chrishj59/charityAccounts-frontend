@@ -1,4 +1,6 @@
+import { Suspense } from 'react';
 import { requireOrgAdminRole, requireSiteAdmin } from '~/src/lib/helper/guards';
+import Loading from '../LoadingPage';
 
 interface OrgAdminLayoutProps {
   children: React.ReactNode;
@@ -7,7 +9,8 @@ interface OrgAdminLayoutProps {
 export default async function OrgAdminLayout({
   children,
 }: OrgAdminLayoutProps) {
-  requireOrgAdminRole(['tenantAdmin', 'owner']);
-
-  return <> {children}</>;
+  <Suspense fallback={<Loading />}>
+    requireOrgAdminRole(['tenantAdmin', 'owner']); return <> {children}</>;
+    //{' '}
+  </Suspense>;
 }

@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import UserHome from '~/src/components/client/userHome';
 
 import { auth } from '~/src/lib/auth';
+export const instant = false;
 
 export default async function SecureHome() {
   const session = await auth.api.getSession({

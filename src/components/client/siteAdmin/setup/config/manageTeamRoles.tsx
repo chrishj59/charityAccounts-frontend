@@ -55,7 +55,7 @@ export default function ManageTeamRolesUI({
   teamRoles,
 }: ManageTeamRolesProps) {
   useSetPageTitle('Manage Team Roles');
-  const TOAST_GROUP = 'manageTeamRolee';
+  const TOAST_GROUP = 'manageTeamRole';
   const client = useClientQueries(schema);
   const updateTeamRole = client.teamRole.useUpdate();
   const deleteTeamRole = client.teamRole.useDelete();

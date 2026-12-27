@@ -629,7 +629,7 @@ model ArAPPartner extends Partner {
 }
 
 model FiscalPeriodRuleHeader {
-  id              Int                 @id @default(autoincrement())
+  id              String             @id @default(uuid(7)) @db.Uuid
   title           String
   calendarBased   Boolean             @default(false)
   rulePeriods     FiscalPeriodRule[]  @relation()
@@ -657,14 +657,14 @@ model FiscalPeriodRule {
   periodNum       Int     
   day             Int
   fiscPeriod      Int
-  headerId        Int
+  headerId        String    @db.Uuid
   header          FiscalPeriodRuleHeader @relation(fields: [headerId], references: [id])
   
   yearShift       Boolean
   
   
   createdAt       DateTime   @default(now())
-  updatedAt       DateTime?    @updatedAt
+  updatedAt       DateTime?  @updatedAt
   createdById     String    
   createdBy       User       @relation('fiscPeriodRuleLineCreated',fields: [createdById], references: [id])
   updatedById     String?
@@ -698,15 +698,18 @@ model ChartOfAccounts {
   companies                 Company[]     @relation(name:'chartOfAccounts')
   organizationId             String
   organization              Organization  @relation('coaOrganisation', fields:[organizationId], references: [id])
-  fiscalPeriodRuleId        Int
+  fiscalPeriodRuleId        String @db.Uuid
   fiscPeriodRule            FiscalPeriodRuleHeader @relation('fiscPeriodRuleHeader', fields: [fiscalPeriodRuleId], references: [id])
+  GlAccountLength           Int           @default(10)
+  PartnerLength             Int           @default(10)
   createdAt                 DateTime   @default(now())
   updatedAt                 DateTime?   @updatedAt
   createdById               String
   createdBy                 User       @relation('coa_create',fields: [createdById], references: [id])
   updatedById               String?
-  updatedBy                 User?       @relation('coa_update',fields: [updatedById], references: [id])        
-  @@allow('all', hasSome(auth().roles, ['admin', 'owner']) && auth().orgId == organizationId)
+  updatedBy                 User?       @relation('coa_update',fields: [updatedById], references: [id]) 
+  deleatedAt                DateTime?  @deletedAt       
+  @@allow('all', hasSome(auth().roles, ['admin', 'owner', 'TenantAdmin']) && auth().orgId == organizationId)
   @@allow('read', auth().orgId == organizationId)
   @@allow('all', auth().isSiteAdmin)
   @@map('Coa')
@@ -715,7 +718,7 @@ model ChartOfAccounts {
 model CompanyGroup {
   id                Int       @id @default(autoincrement())
   name              String
-  fiscalPeriodRuleId        Int
+  fiscalPeriodRuleId        String @db.Uuid
   fiscPeriodRule            FiscalPeriodRuleHeader @relation('fiscPerRuleCompGroup', fields: [fiscalPeriodRuleId], references: [id])
   companies         Company[] @relation('companyGroup')
   organizationId             String
@@ -744,7 +747,7 @@ model Company {
   vatNumber                 String?
   
   postPeriod                CompanyPostingPeriod []
-  fiscalPeriodRuleId        Int
+  fiscalPeriodRuleId        String @db.Uuid
   fiscalPeriodRule          FiscalPeriodRuleHeader @relation('companyPeriodRule', fields: [fiscalPeriodRuleId], references: [id])
   organizationId             String
   organization              Organization            @relation('companyOrganisation', fields:[organizationId], references: [id])

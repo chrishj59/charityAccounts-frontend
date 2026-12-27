@@ -41,7 +41,7 @@ export class SchemaType implements SchemaDef {
                 owner: {
                     name: "owner",
                     type: "User",
-                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("ownerId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("ownerId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "todoLists", fields: ["ownerId"], references: ["id"], onDelete: "Cascade", hasDefault: true }
                 },
                 ownerId: {
@@ -57,7 +57,7 @@ export class SchemaType implements SchemaDef {
                     name: "organization",
                     type: "Organization",
                     optional: true,
-                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "todoLists", fields: ["organizationId"], references: ["id"], onDelete: "Cascade", hasDefault: true }
                 },
                 organizationId: {
@@ -121,7 +121,7 @@ export class SchemaType implements SchemaDef {
                     name: "organization",
                     type: "Organization",
                     optional: true,
-                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "postingPeriods", fields: ["organizationId"], references: ["id"], onDelete: "Cascade", hasDefault: true }
                 },
                 organizationId: {
@@ -228,7 +228,7 @@ export class SchemaType implements SchemaDef {
                 list: {
                     name: "list",
                     type: "TodoList",
-                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("listId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("listId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "todos", fields: ["listId"], references: ["id"], onDelete: "Cascade" }
                 }
             },
@@ -253,7 +253,7 @@ export class SchemaType implements SchemaDef {
                 honorific: {
                     name: "honorific",
                     type: "Honorific",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("Mr") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("Honorific", "Mr") }] }] as readonly AttributeApplication[],
                     default: "Mr" as FieldDefault
                 },
                 name: {
@@ -313,7 +313,7 @@ export class SchemaType implements SchemaDef {
                 role: {
                     name: "role",
                     type: "Role",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("user") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("Role", "user") }] }] as readonly AttributeApplication[],
                     default: "user" as FieldDefault
                 },
                 banned: {
@@ -689,7 +689,7 @@ export class SchemaType implements SchemaDef {
                 user: {
                     name: "user",
                     type: "User",
-                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("userId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("userId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "accounts", fields: ["userId"], references: ["id"], onDelete: "Cascade" }
                 },
                 accessToken: {
@@ -833,7 +833,7 @@ export class SchemaType implements SchemaDef {
                 legalForm: {
                     name: "legalForm",
                     type: "OrgLegalForm",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("SoleTrader") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("OrgLegalForm", "SoleTrader") }] }] as readonly AttributeApplication[],
                     default: "SoleTrader" as FieldDefault
                 },
                 legalName: {
@@ -864,7 +864,7 @@ export class SchemaType implements SchemaDef {
                 idType: {
                     name: "idType",
                     type: "OrgIdentificationType",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("UTR_tax_ref") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("OrgIdentificationType", "UTR_tax_ref") }] }] as readonly AttributeApplication[],
                     default: "UTR_tax_ref" as FieldDefault
                 },
                 identification: {
@@ -875,7 +875,7 @@ export class SchemaType implements SchemaDef {
                 orgPlan: {
                     name: "orgPlan",
                     type: "OrgPlanEnum",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("Trial") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("OrgPlanEnum", "Trial") }] }] as readonly AttributeApplication[],
                     default: "Trial" as FieldDefault
                 },
                 members: {
@@ -1151,7 +1151,7 @@ export class SchemaType implements SchemaDef {
                 organization: {
                     name: "organization",
                     type: "Organization",
-                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "members", fields: ["organizationId"], references: ["id"], onDelete: "Cascade" }
                 },
                 userId: {
@@ -1164,7 +1164,7 @@ export class SchemaType implements SchemaDef {
                 user: {
                     name: "user",
                     type: "User",
-                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("userId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("userId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "members", fields: ["userId"], references: ["id"], onDelete: "Cascade" }
                 },
                 role: {
@@ -1216,7 +1216,7 @@ export class SchemaType implements SchemaDef {
                 team: {
                     name: "team",
                     type: "Team",
-                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("teamId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("teamId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "teamMembers", fields: ["teamId"], references: ["id"], onDelete: "Cascade" }
                 },
                 userId: {
@@ -1229,7 +1229,7 @@ export class SchemaType implements SchemaDef {
                 user: {
                     name: "user",
                     type: "User",
-                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("userId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("userId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "teamMembers", fields: ["userId"], references: ["id"], onDelete: "Cascade" }
                 },
                 createdAt: {
@@ -1273,7 +1273,7 @@ export class SchemaType implements SchemaDef {
                 organization: {
                     name: "organization",
                     type: "Organization",
-                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "invitations", fields: ["organizationId"], references: ["id"], onDelete: "Cascade" }
                 },
                 email: {
@@ -1304,7 +1304,7 @@ export class SchemaType implements SchemaDef {
                 user: {
                     name: "user",
                     type: "User",
-                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("inviterId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("inviterId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "invitations", fields: ["inviterId"], references: ["id"], onDelete: "Cascade" }
                 }
             },
@@ -1362,7 +1362,7 @@ export class SchemaType implements SchemaDef {
                 user: {
                     name: "user",
                     type: "User",
-                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("userId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("userId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "sessions", fields: ["userId"], references: ["id"], onDelete: "Cascade" }
                 },
                 activeOrganizationId: {
@@ -1871,7 +1871,7 @@ export class SchemaType implements SchemaDef {
                 user: {
                     name: "user",
                     type: "User",
-                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("userId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("userId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "apiKey", fields: ["userId"], references: ["id"], onDelete: "Cascade" }
                 },
                 refillInterval: {
@@ -2491,10 +2491,10 @@ export class SchemaType implements SchemaDef {
             fields: {
                 id: {
                     name: "id",
-                    type: "Int",
+                    type: "String",
                     id: true,
-                    attributes: [{ name: "@id" }, { name: "@default", args: [{ name: "value", value: ExpressionUtils.call("autoincrement") }] }] as readonly AttributeApplication[],
-                    default: ExpressionUtils.call("autoincrement") as FieldDefault
+                    attributes: [{ name: "@id" }, { name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid", [ExpressionUtils.literal(7)]) }] }, { name: "@db.Uuid" }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("uuid", [ExpressionUtils.literal(7)]) as FieldDefault
                 },
                 title: {
                     name: "title",
@@ -2603,7 +2603,7 @@ export class SchemaType implements SchemaDef {
             ] as readonly AttributeApplication[],
             idFields: ["id"],
             uniqueFields: {
-                id: { type: "Int" }
+                id: { type: "String" }
             }
         },
         FiscalPeriodRule: {
@@ -2634,7 +2634,8 @@ export class SchemaType implements SchemaDef {
                 },
                 headerId: {
                     name: "headerId",
-                    type: "Int",
+                    type: "String",
+                    attributes: [{ name: "@db.Uuid" }] as readonly AttributeApplication[],
                     foreignKeyFor: [
                         "header"
                     ] as readonly string[]
@@ -2642,7 +2643,7 @@ export class SchemaType implements SchemaDef {
                 header: {
                     name: "header",
                     type: "FiscalPeriodRuleHeader",
-                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("Int", [ExpressionUtils.field("headerId")]) }, { name: "references", value: ExpressionUtils.array("Int", [ExpressionUtils.field("id")]) }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("headerId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }] }] as readonly AttributeApplication[],
                     relation: { opposite: "rulePeriods", fields: ["headerId"], references: ["id"] }
                 },
                 yearShift: {
@@ -2787,7 +2788,8 @@ export class SchemaType implements SchemaDef {
                 },
                 fiscalPeriodRuleId: {
                     name: "fiscalPeriodRuleId",
-                    type: "Int",
+                    type: "String",
+                    attributes: [{ name: "@db.Uuid" }] as readonly AttributeApplication[],
                     foreignKeyFor: [
                         "fiscPeriodRule"
                     ] as readonly string[]
@@ -2795,8 +2797,20 @@ export class SchemaType implements SchemaDef {
                 fiscPeriodRule: {
                     name: "fiscPeriodRule",
                     type: "FiscalPeriodRuleHeader",
-                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("fiscPeriodRuleHeader") }, { name: "fields", value: ExpressionUtils.array("Int", [ExpressionUtils.field("fiscalPeriodRuleId")]) }, { name: "references", value: ExpressionUtils.array("Int", [ExpressionUtils.field("id")]) }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("fiscPeriodRuleHeader") }, { name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("fiscalPeriodRuleId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }] }] as readonly AttributeApplication[],
                     relation: { opposite: "coa", name: "fiscPeriodRuleHeader", fields: ["fiscalPeriodRuleId"], references: ["id"] }
+                },
+                GlAccountLength: {
+                    name: "GlAccountLength",
+                    type: "Int",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(10) }] }] as readonly AttributeApplication[],
+                    default: 10 as FieldDefault
+                },
+                PartnerLength: {
+                    name: "PartnerLength",
+                    type: "Int",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(10) }] }] as readonly AttributeApplication[],
+                    default: 10 as FieldDefault
                 },
                 createdAt: {
                     name: "createdAt",
@@ -2838,10 +2852,16 @@ export class SchemaType implements SchemaDef {
                     optional: true,
                     attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("coa_update") }, { name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("updatedById")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }] }] as readonly AttributeApplication[],
                     relation: { opposite: "coaUpdate", name: "coa_update", fields: ["updatedById"], references: ["id"] }
+                },
+                deleatedAt: {
+                    name: "deleatedAt",
+                    type: "DateTime",
+                    optional: true,
+                    attributes: [{ name: "@deletedAt" }] as readonly AttributeApplication[]
                 }
             },
             attributes: [
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])]), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner"), ExpressionUtils.literal("TenantAdmin")])]), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))) }] },
                 { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId")) }] },
                 { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.member(ExpressionUtils.call("auth"), ["isSiteAdmin"]) }] },
                 { name: "@@map", args: [{ name: "name", value: ExpressionUtils.literal("Coa") }] }
@@ -2868,7 +2888,8 @@ export class SchemaType implements SchemaDef {
                 },
                 fiscalPeriodRuleId: {
                     name: "fiscalPeriodRuleId",
-                    type: "Int",
+                    type: "String",
+                    attributes: [{ name: "@db.Uuid" }] as readonly AttributeApplication[],
                     foreignKeyFor: [
                         "fiscPeriodRule"
                     ] as readonly string[]
@@ -2876,7 +2897,7 @@ export class SchemaType implements SchemaDef {
                 fiscPeriodRule: {
                     name: "fiscPeriodRule",
                     type: "FiscalPeriodRuleHeader",
-                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("fiscPerRuleCompGroup") }, { name: "fields", value: ExpressionUtils.array("Int", [ExpressionUtils.field("fiscalPeriodRuleId")]) }, { name: "references", value: ExpressionUtils.array("Int", [ExpressionUtils.field("id")]) }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("fiscPerRuleCompGroup") }, { name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("fiscalPeriodRuleId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }] }] as readonly AttributeApplication[],
                     relation: { opposite: "groupCompanies", name: "fiscPerRuleCompGroup", fields: ["fiscalPeriodRuleId"], references: ["id"] }
                 },
                 companies: {
@@ -3003,7 +3024,8 @@ export class SchemaType implements SchemaDef {
                 },
                 fiscalPeriodRuleId: {
                     name: "fiscalPeriodRuleId",
-                    type: "Int",
+                    type: "String",
+                    attributes: [{ name: "@db.Uuid" }] as readonly AttributeApplication[],
                     foreignKeyFor: [
                         "fiscalPeriodRule"
                     ] as readonly string[]
@@ -3011,7 +3033,7 @@ export class SchemaType implements SchemaDef {
                 fiscalPeriodRule: {
                     name: "fiscalPeriodRule",
                     type: "FiscalPeriodRuleHeader",
-                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("companyPeriodRule") }, { name: "fields", value: ExpressionUtils.array("Int", [ExpressionUtils.field("fiscalPeriodRuleId")]) }, { name: "references", value: ExpressionUtils.array("Int", [ExpressionUtils.field("id")]) }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("companyPeriodRule") }, { name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("fiscalPeriodRuleId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }] }] as readonly AttributeApplication[],
                     relation: { opposite: "companies", name: "companyPeriodRule", fields: ["fiscalPeriodRuleId"], references: ["id"] }
                 },
                 organizationId: {
@@ -3260,7 +3282,7 @@ export class SchemaType implements SchemaDef {
                 organization: {
                     name: "organization",
                     type: "Organization",
-                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("fund") }, { name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("fund") }, { name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "funds", name: "fund", fields: ["organizationId"], references: ["id"], onDelete: "Cascade", hasDefault: true }
                 },
                 createdById: {
@@ -3307,7 +3329,7 @@ export class SchemaType implements SchemaDef {
                 fundType: {
                     name: "fundType",
                     type: "FundType",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("FundType", "General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 currencyCode: {
@@ -3337,9 +3359,9 @@ export class SchemaType implements SchemaDef {
             },
             attributes: [
                 { name: "@@delegate", args: [{ name: "discriminator", value: ExpressionUtils.field("type") }] },
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId")) }] },
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("tenantAdmin"), ExpressionUtils.literal("owner")])]), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))) }] },
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.member(ExpressionUtils.call("auth"), ["isSiteAdmin"]) }] }
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.field("fundType"), "==", ExpressionUtils.enum("FundType", "General")), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))), "&&", ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("TenantUser"), ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])])) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.field("type"), "==", ExpressionUtils.enum("FundCategory", "RestrictedFund")), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))), "&&", ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])])) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("update") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])]), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))) }] }
             ] as readonly AttributeApplication[],
             idFields: ["id"],
             uniqueFields: {
@@ -3414,7 +3436,7 @@ export class SchemaType implements SchemaDef {
                     name: "organization",
                     type: "Organization",
                     originModel: "Fund",
-                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("fund") }, { name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("fund") }, { name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "funds", name: "fund", fields: ["organizationId"], references: ["id"], onDelete: "Cascade", hasDefault: true }
                 },
                 createdById: {
@@ -3468,7 +3490,7 @@ export class SchemaType implements SchemaDef {
                     name: "fundType",
                     type: "FundType",
                     originModel: "Fund",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("FundType", "General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 currencyCode: {
@@ -3514,9 +3536,9 @@ export class SchemaType implements SchemaDef {
                 }
             },
             attributes: [
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId")) }] },
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("tenantAdmin"), ExpressionUtils.literal("owner")])]), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))) }] },
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.member(ExpressionUtils.call("auth"), ["isSiteAdmin"]) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.field("fundType"), "==", ExpressionUtils.enum("FundType", "General")), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))), "&&", ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("TenantUser"), ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])])) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.field("type"), "==", ExpressionUtils.enum("FundCategory", "RestrictedFund")), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))), "&&", ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])])) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("update") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])]), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))) }] },
                 { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId")) }] },
                 { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("tenantAdmin"), ExpressionUtils.literal("fundAdmin"), ExpressionUtils.literal("owner")])]), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))) }] },
                 { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.member(ExpressionUtils.call("auth"), ["isSiteAdmin"]) }] }
@@ -3592,7 +3614,7 @@ export class SchemaType implements SchemaDef {
                     name: "organization",
                     type: "Organization",
                     originModel: "Fund",
-                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("fund") }, { name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("fund") }, { name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "funds", name: "fund", fields: ["organizationId"], references: ["id"], onDelete: "Cascade", hasDefault: true }
                 },
                 createdById: {
@@ -3646,7 +3668,7 @@ export class SchemaType implements SchemaDef {
                     name: "fundType",
                     type: "FundType",
                     originModel: "Fund",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("FundType", "General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 currencyCode: {
@@ -3708,9 +3730,9 @@ export class SchemaType implements SchemaDef {
                 }
             },
             attributes: [
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId")) }] },
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("tenantAdmin"), ExpressionUtils.literal("owner")])]), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))) }] },
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.member(ExpressionUtils.call("auth"), ["isSiteAdmin"]) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.field("fundType"), "==", ExpressionUtils.enum("FundType", "General")), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))), "&&", ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("TenantUser"), ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])])) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.field("type"), "==", ExpressionUtils.enum("FundCategory", "RestrictedFund")), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))), "&&", ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])])) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("update") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])]), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))) }] },
                 { name: "@@validate", args: [{ name: "value", value: ExpressionUtils.binary(ExpressionUtils.field("reviewDate"), "!=", ExpressionUtils._null()) }, { name: "message", value: ExpressionUtils.literal("Review date is required") }, { name: "path", value: ExpressionUtils.array("String", [ExpressionUtils.literal("reviewDate")]) }] },
                 { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId")) }] },
                 { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.member(ExpressionUtils.call("auth"), ["isSiteAdmin"]) }] },
@@ -3789,7 +3811,7 @@ export class SchemaType implements SchemaDef {
                     name: "organization",
                     type: "Organization",
                     originModel: "Fund",
-                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("fund") }, { name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("fund") }, { name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "funds", name: "fund", fields: ["organizationId"], references: ["id"], onDelete: "Cascade", hasDefault: true }
                 },
                 createdById: {
@@ -3843,7 +3865,7 @@ export class SchemaType implements SchemaDef {
                     name: "fundType",
                     type: "FundType",
                     originModel: "Fund",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("FundType", "General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 currencyCode: {
@@ -3979,9 +4001,9 @@ export class SchemaType implements SchemaDef {
                 }
             },
             attributes: [
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId")) }] },
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("tenantAdmin"), ExpressionUtils.literal("owner")])]), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))) }] },
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.member(ExpressionUtils.call("auth"), ["isSiteAdmin"]) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.field("fundType"), "==", ExpressionUtils.enum("FundType", "General")), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))), "&&", ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("TenantUser"), ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])])) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.field("type"), "==", ExpressionUtils.enum("FundCategory", "RestrictedFund")), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))), "&&", ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])])) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("update") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])]), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))) }] },
                 { name: "@@validate", args: [{ name: "value", value: ExpressionUtils.binary(ExpressionUtils.field("reviewDate"), "!=", ExpressionUtils._null()) }, { name: "message", value: ExpressionUtils.literal("Review date is required") }, { name: "path", value: ExpressionUtils.array("String", [ExpressionUtils.literal("reviewDate")]) }] },
                 { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId")) }] },
                 { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.member(ExpressionUtils.call("auth"), ["isSiteAdmin"]) }] },
@@ -4060,7 +4082,7 @@ export class SchemaType implements SchemaDef {
                     name: "organization",
                     type: "Organization",
                     originModel: "Fund",
-                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("fund") }, { name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("fund") }, { name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "funds", name: "fund", fields: ["organizationId"], references: ["id"], onDelete: "Cascade", hasDefault: true }
                 },
                 createdById: {
@@ -4114,7 +4136,7 @@ export class SchemaType implements SchemaDef {
                     name: "fundType",
                     type: "FundType",
                     originModel: "Fund",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("FundType", "General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 currencyCode: {
@@ -4195,9 +4217,9 @@ export class SchemaType implements SchemaDef {
                 }
             },
             attributes: [
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId")) }] },
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("tenantAdmin"), ExpressionUtils.literal("owner")])]), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))) }] },
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.member(ExpressionUtils.call("auth"), ["isSiteAdmin"]) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.field("fundType"), "==", ExpressionUtils.enum("FundType", "General")), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))), "&&", ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("TenantUser"), ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])])) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.field("type"), "==", ExpressionUtils.enum("FundCategory", "RestrictedFund")), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))), "&&", ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])])) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("update") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])]), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))) }] },
                 { name: "@@validate", args: [{ name: "value", value: ExpressionUtils.binary(ExpressionUtils.field("reviewDate"), "!=", ExpressionUtils._null()) }, { name: "message", value: ExpressionUtils.literal("Review date is required") }, { name: "path", value: ExpressionUtils.array("String", [ExpressionUtils.literal("reviewDate")]) }] },
                 { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId")) }] },
                 { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.member(ExpressionUtils.call("auth"), ["isSiteAdmin"]) }] },
@@ -4276,7 +4298,7 @@ export class SchemaType implements SchemaDef {
                     name: "organization",
                     type: "Organization",
                     originModel: "Fund",
-                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("fund") }, { name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("fund") }, { name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "funds", name: "fund", fields: ["organizationId"], references: ["id"], onDelete: "Cascade", hasDefault: true }
                 },
                 createdById: {
@@ -4330,7 +4352,7 @@ export class SchemaType implements SchemaDef {
                     name: "fundType",
                     type: "FundType",
                     originModel: "Fund",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("FundType", "General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 currencyCode: {
@@ -4436,9 +4458,9 @@ export class SchemaType implements SchemaDef {
                 }
             },
             attributes: [
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId")) }] },
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("tenantAdmin"), ExpressionUtils.literal("owner")])]), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))) }] },
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.member(ExpressionUtils.call("auth"), ["isSiteAdmin"]) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.field("fundType"), "==", ExpressionUtils.enum("FundType", "General")), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))), "&&", ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("TenantUser"), ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])])) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.field("type"), "==", ExpressionUtils.enum("FundCategory", "RestrictedFund")), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))), "&&", ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])])) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("update") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])]), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))) }] },
                 { name: "@@validate", args: [{ name: "value", value: ExpressionUtils.binary(ExpressionUtils.field("reviewDate"), "!=", ExpressionUtils._null()) }, { name: "message", value: ExpressionUtils.literal("Review date is required") }, { name: "path", value: ExpressionUtils.array("String", [ExpressionUtils.literal("reviewDate")]) }] },
                 { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId")) }] },
                 { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.member(ExpressionUtils.call("auth"), ["isSiteAdmin"]) }] },
@@ -4517,7 +4539,7 @@ export class SchemaType implements SchemaDef {
                     name: "organization",
                     type: "Organization",
                     originModel: "Fund",
-                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("fund") }, { name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.literal("Cascade") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@relation", args: [{ name: "name", value: ExpressionUtils.literal("fund") }, { name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("organizationId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
                     relation: { opposite: "funds", name: "fund", fields: ["organizationId"], references: ["id"], onDelete: "Cascade", hasDefault: true }
                 },
                 createdById: {
@@ -4571,7 +4593,7 @@ export class SchemaType implements SchemaDef {
                     name: "fundType",
                     type: "FundType",
                     originModel: "Fund",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("FundType", "General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 currencyCode: {
@@ -4677,9 +4699,9 @@ export class SchemaType implements SchemaDef {
                 }
             },
             attributes: [
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId")) }] },
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("tenantAdmin"), ExpressionUtils.literal("owner")])]), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))) }] },
-                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.member(ExpressionUtils.call("auth"), ["isSiteAdmin"]) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.field("fundType"), "==", ExpressionUtils.enum("FundType", "General")), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))), "&&", ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("TenantUser"), ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])])) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.field("type"), "==", ExpressionUtils.enum("FundCategory", "RestrictedFund")), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))), "&&", ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])])) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("update") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("hasSome", [ExpressionUtils.member(ExpressionUtils.call("auth"), ["roles"]), ExpressionUtils.array("String", [ExpressionUtils.literal("admin"), ExpressionUtils.literal("owner")])]), "&&", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId"))) }] },
                 { name: "@@validate", args: [{ name: "value", value: ExpressionUtils.binary(ExpressionUtils.field("reviewDate"), "!=", ExpressionUtils._null()) }, { name: "message", value: ExpressionUtils.literal("Review date is required") }, { name: "path", value: ExpressionUtils.array("String", [ExpressionUtils.literal("reviewDate")]) }] },
                 { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["orgId"]), "==", ExpressionUtils.field("organizationId")) }] },
                 { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.member(ExpressionUtils.call("auth"), ["isSiteAdmin"]) }] },
@@ -5128,7 +5150,8 @@ export class SchemaType implements SchemaDef {
                 member: "member",
                 admin: "admin",
                 TenantAdmin: "TenantAdmin",
-                FundAdmin: "FundAdmin"
+                FundAdmin: "FundAdmin",
+                TenantUser: "TenantUser"
             }
         },
         OrgLegalForm: {

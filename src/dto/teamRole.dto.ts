@@ -1,4 +1,4 @@
-import type { TeamRole } from '~/src/zenstack/models'; // path depends on your generated output
+import type { TeamRole } from '~/src/zenstack/models';
 
 export type TeamRoleDto = Pick<TeamRole, 'id' | 'description' | 'roleName'>;
 

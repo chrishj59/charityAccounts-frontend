@@ -232,7 +232,7 @@ export class SchemaType implements SchemaDef {
                 honorific: {
                     name: "honorific",
                     type: "Honorific",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("Mr") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("Honorific", "Mr") }] }] as readonly AttributeApplication[],
                     default: "Mr" as FieldDefault
                 },
                 name: {
@@ -291,7 +291,7 @@ export class SchemaType implements SchemaDef {
                 role: {
                     name: "role",
                     type: "Role",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("user") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("Role", "user") }] }] as readonly AttributeApplication[],
                     default: "user" as FieldDefault
                 },
                 banned: {
@@ -756,7 +756,7 @@ export class SchemaType implements SchemaDef {
                 legalForm: {
                     name: "legalForm",
                     type: "OrgLegalForm",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("SoleTrader") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("OrgLegalForm", "SoleTrader") }] }] as readonly AttributeApplication[],
                     default: "SoleTrader" as FieldDefault
                 },
                 legalName: {
@@ -787,7 +787,7 @@ export class SchemaType implements SchemaDef {
                 idType: {
                     name: "idType",
                     type: "OrgIdentificationType",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("UTR_tax_ref") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("OrgIdentificationType", "UTR_tax_ref") }] }] as readonly AttributeApplication[],
                     default: "UTR_tax_ref" as FieldDefault
                 },
                 identification: {
@@ -798,7 +798,7 @@ export class SchemaType implements SchemaDef {
                 orgPlan: {
                     name: "orgPlan",
                     type: "OrgPlanEnum",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("Trial") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("OrgPlanEnum", "Trial") }] }] as readonly AttributeApplication[],
                     default: "Trial" as FieldDefault
                 },
                 members: {
@@ -2287,10 +2287,10 @@ export class SchemaType implements SchemaDef {
             fields: {
                 id: {
                     name: "id",
-                    type: "Int",
+                    type: "String",
                     id: true,
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("autoincrement") }] }] as readonly AttributeApplication[],
-                    default: ExpressionUtils.call("autoincrement") as FieldDefault
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid", [ExpressionUtils.literal(7)]) }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("uuid", [ExpressionUtils.literal(7)]) as FieldDefault
                 },
                 title: {
                     name: "title",
@@ -2386,7 +2386,7 @@ export class SchemaType implements SchemaDef {
             },
             idFields: ["id"],
             uniqueFields: {
-                id: { type: "Int" }
+                id: { type: "String" }
             }
         },
         FiscalPeriodRule: {
@@ -2417,7 +2417,7 @@ export class SchemaType implements SchemaDef {
                 },
                 headerId: {
                     name: "headerId",
-                    type: "Int",
+                    type: "String",
                     foreignKeyFor: [
                         "header"
                     ] as readonly string[]
@@ -2553,7 +2553,7 @@ export class SchemaType implements SchemaDef {
                 },
                 fiscalPeriodRuleId: {
                     name: "fiscalPeriodRuleId",
-                    type: "Int",
+                    type: "String",
                     foreignKeyFor: [
                         "fiscPeriodRule"
                     ] as readonly string[]
@@ -2562,6 +2562,18 @@ export class SchemaType implements SchemaDef {
                     name: "fiscPeriodRule",
                     type: "FiscalPeriodRuleHeader",
                     relation: { opposite: "coa", name: "fiscPeriodRuleHeader", fields: ["fiscalPeriodRuleId"], references: ["id"] }
+                },
+                GlAccountLength: {
+                    name: "GlAccountLength",
+                    type: "Int",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(10) }] }] as readonly AttributeApplication[],
+                    default: 10 as FieldDefault
+                },
+                PartnerLength: {
+                    name: "PartnerLength",
+                    type: "Int",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(10) }] }] as readonly AttributeApplication[],
+                    default: 10 as FieldDefault
                 },
                 createdAt: {
                     name: "createdAt",
@@ -2601,6 +2613,11 @@ export class SchemaType implements SchemaDef {
                     type: "User",
                     optional: true,
                     relation: { opposite: "coaUpdate", name: "coa_update", fields: ["updatedById"], references: ["id"] }
+                },
+                deleatedAt: {
+                    name: "deleatedAt",
+                    type: "DateTime",
+                    optional: true
                 }
             },
             idFields: ["id"],
@@ -2625,7 +2642,7 @@ export class SchemaType implements SchemaDef {
                 },
                 fiscalPeriodRuleId: {
                     name: "fiscalPeriodRuleId",
-                    type: "Int",
+                    type: "String",
                     foreignKeyFor: [
                         "fiscPeriodRule"
                     ] as readonly string[]
@@ -2748,7 +2765,7 @@ export class SchemaType implements SchemaDef {
                 },
                 fiscalPeriodRuleId: {
                     name: "fiscalPeriodRuleId",
-                    type: "Int",
+                    type: "String",
                     foreignKeyFor: [
                         "fiscalPeriodRule"
                     ] as readonly string[]
@@ -3028,7 +3045,7 @@ export class SchemaType implements SchemaDef {
                 fundType: {
                     name: "fundType",
                     type: "FundType",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("FundType", "General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 currencyCode: {
@@ -3178,7 +3195,7 @@ export class SchemaType implements SchemaDef {
                     name: "fundType",
                     type: "FundType",
                     originModel: "Fund",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("FundType", "General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 currencyCode: {
@@ -3342,7 +3359,7 @@ export class SchemaType implements SchemaDef {
                     name: "fundType",
                     type: "FundType",
                     originModel: "Fund",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("FundType", "General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 currencyCode: {
@@ -3528,7 +3545,7 @@ export class SchemaType implements SchemaDef {
                     name: "fundType",
                     type: "FundType",
                     originModel: "Fund",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("FundType", "General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 currencyCode: {
@@ -3784,7 +3801,7 @@ export class SchemaType implements SchemaDef {
                     name: "fundType",
                     type: "FundType",
                     originModel: "Fund",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("FundType", "General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 currencyCode: {
@@ -3987,7 +4004,7 @@ export class SchemaType implements SchemaDef {
                     name: "fundType",
                     type: "FundType",
                     originModel: "Fund",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("FundType", "General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 currencyCode: {
@@ -4214,7 +4231,7 @@ export class SchemaType implements SchemaDef {
                     name: "fundType",
                     type: "FundType",
                     originModel: "Fund",
-                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("General") }] }] as readonly AttributeApplication[],
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("FundType", "General") }] }] as readonly AttributeApplication[],
                     default: "General" as FieldDefault
                 },
                 currencyCode: {
@@ -4729,7 +4746,8 @@ export class SchemaType implements SchemaDef {
                 member: "member",
                 admin: "admin",
                 TenantAdmin: "TenantAdmin",
-                FundAdmin: "FundAdmin"
+                FundAdmin: "FundAdmin",
+                TenantUser: "TenantUser"
             }
         },
         OrgLegalForm: {

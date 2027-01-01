@@ -1,0 +1,29 @@
+{
+  "name": "@rationes/auth",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./permissions": "./dist/permissions.js",
+    "./roles": "./dist/roles.js",
+    "./email/*": "./dist/email/*.js"
+  },
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@rationes/db": "workspace:*",
+    "@react-email/components": "1.0.12",
+    "@zenstackhq/better-auth": "3.10.5",
+    "better-auth": "1.7.31",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "resend": "^6.22.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.2.18",
+    "typescript": "7.0.2"
+  }
+}
